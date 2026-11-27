@@ -1066,6 +1066,64 @@ h2 { font-size: 17px; font-weight: 500; letter-spacing: -.02em; }
 }
 
 /* ============================================================
+   STREKEN SOM TEGNER SEG
+
+   animate-ui kaller den `path`: ikonets streker legges ut i
+   stedet for å stå der. Den er den eneste av de tre variantene
+   deres som ikke leser som en animasjon — en strek som tegner
+   seg er en hånd som skriver.
+
+   Målinga skjer i flyt-ikon.js: hver del får sin egen lengde som
+   --strek og sin plass i køen som --i. Står ikke lengden der,
+   faller vi tilbake på 70, som er langt nok for et 24×24-ikon.
+
+   `both` er ikke til pynt. Uten den står streken hel gjennom
+   forsinkelsen sin, forsvinner i ett bilde, og tegner seg så —
+   og det hoppet ser man. Med `both` gjelder fra-tilstanden mens
+   den venter, så delene ligger usynlige og legges ut etter tur.
+   ============================================================ */
+
+@keyframes ikon-tegn {
+  from { stroke-dasharray: var(--strek, 70); stroke-dashoffset: var(--strek, 70); }
+  to   { stroke-dasharray: var(--strek, 70); stroke-dashoffset: 0; }
+}
+
+.tab a svg.ikon--tegn > *,
+svg.ikon--tegn > * {
+  animation: ikon-tegn .62s var(--skarp) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* path-loop. Finnes bare fordi urskiva på studie.html har en
+   tilstand som varer: mens økta går. Løkka er treg med vilje —
+   den skal leses som at tida går, ikke som at noe laster. */
+svg.ikon--loop .skive {
+  animation: ikon-tegn 3.2s var(--mykt) infinite;
+}
+
+/* Trykket. 0.97 er animate-ui sin tapScale, og den er riktig:
+   nok til at fingeren får svar, for lite til å bli en sprett.
+   Pilla eier markeringa — dette er bare kvitteringa. */
+.tab a { transition: color .2s var(--skarp), padding .3s var(--skarp), background .2s var(--skarp), scale .13s var(--skarp); }
+.tab a:active { scale: .97; }
+
+/* Baren krymper når du ruller nedover, og kommer tilbake når du
+   ruller opp. Etiketten er det første som går: den er en
+   posisjonsangivelse, og du vet hvor du er når du leser. */
+.tab--liten { padding: 3px; }
+.tab--liten a { min-height: 36px; }
+.tab--liten a[aria-current="page"] span { max-width: 0; margin-left: 0; opacity: 0; }
+.tab--liten a svg { transform: scale(.88); }
+.tab--liten a[aria-current="page"] svg { transform: scale(.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab a svg.ikon--tegn > *,
+  svg.ikon--tegn > *,
+  svg.ikon--loop .skive { animation: none; }
+  .tab a:active { scale: 1; }
+}
+
+/* ============================================================
    TELEFONENS EGNE KANTER
    ============================================================ */
 
