@@ -2386,3 +2386,23 @@ html, body { background: #080D16; }
 .oktslutt .tall b { display: block; font: 200 40px/1 "Space Grotesk", sans-serif; letter-spacing: -.04em; color: var(--blekk); }
 .oktslutt .tall span { font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--blekk-3); }
 .telemetri [data-merke] { white-space: nowrap; }
+
+
+/* ============================================================
+   LÅST SIDELENGS
+
+   Et rullefelt med overflow-y: auto ruller også sidelengs så snart
+   noe inni stikker ut — og orben på hjem stikker med vilje ut over
+   høyre kant. På telefonen kunne hele innholdet da dras til siden.
+   Rullefeltene ruller bare loddrett; det som stikker ut, klippes.
+   pinch-zoom er beholdt, så siden fortsatt kan forstørres.
+   ============================================================ */
+
+html, body { overflow-x: hidden; overscroll-behavior-x: none; }
+
+.rull,
+.innhold {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  touch-action: pan-y pinch-zoom;
+}
