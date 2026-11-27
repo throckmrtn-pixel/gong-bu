@@ -21,12 +21,18 @@
 
      0  foto      bakgrunnsbildet, og en vask av temaets grunnfarge
                    over det
-     1  dis       tre store uskarpe lysflekker som driver
-     2  bue       en diger, myk kulekant oppe til høyre
-     3  bobler    tre gjennomsiktige kuler med mykt rim
-     4  dugg      lysdisen langs nedre kant
-     5  skrim     slør som gir tekst øverst noe å stå på
-     6  korn      så gradientene ikke ser digitale ut
+     1  stjerner  bare for motivet «stjerner»: tre lag med lyspunkter
+                   som siger oppover i ulik fart
+     2  dis       tre store uskarpe lysflekker som driver
+     3  bue       en diger, myk kulekant oppe til høyre
+     4  bobler    tre gjennomsiktige kuler med mykt rim
+     5  dugg      lysdisen langs nedre kant
+     6  skrim     slør som gir tekst øverst noe å stå på
+     7  korn      så gradientene ikke ser digitale ut
+
+   Peker: hele scenen forskyves bort fra musa eller fingeren, hvert
+   lag litt ulikt, så flaten får dybde. Bevegelsen dempes mot målet i
+   stedet for å følge pekeren direkte — ellers rykker den.
 
    Bruk:  <div class="scene"></div>
           <div class="scene" data-form="bred"></div>   (1280 × 800)
@@ -72,6 +78,51 @@
     return 'left:' + d.x + '%; top:' + d.y + '%; width:' + d.b + '%; height:' + d.h + '%';
   }
 
+  /* ---------------------------------------------------- stjerner */
+
+  /* Tre lag, minst og raskest først. Feltet er 2000 px høyt og
+     gjentas av et ::after rett under, så sløyfa er sømløs.
+
+     Hvert punkt får en liten glød i stedet for å være en hard
+     piksel. Regel én i dette laget er at ingenting har skarp kant,
+     og en stjerne er ikke noe unntak — det er et lys, ikke en prikk. */
+  var LAG = [
+    { antall: 150, r: 0.5, glod: 1.2, fart: 52  },
+    { antall:  60, r: 1,   glod: 2,   fart: 104 },
+    { antall:  26, r: 1.5, glod: 3,   fart: 156 }
+  ];
+
+  /* Bredden må være flatens egen. Sprer vi punktene over en fast
+     bredde, havner de fleste utenfor kanten på en telefon — og det
+     som er igjen leses som støv, ikke som en himmel. */
+  function felt(antall, bredde, glod) {
+    var ut = [];
+    for (var i = 0; i < antall; i++) {
+      /* Litt ulik styrke per punkt, ellers leses feltet som et raster. */
+      var a = (0.35 + Math.random() * 0.65).toFixed(2);
+      ut.push(Math.round(Math.random() * bredde) + 'px '
+            + Math.round(Math.random() * 2000) + 'px '
+            + glod + 'px '
+            + 'rgba(255,255,255,' + a + ')');
+    }
+    return ut.join(',');
+  }
+
+  function stjerner(bredde) {
+    /* Tettheten holdes konstant per flate: en bred skjerm skal ikke
+       få den samme håndfullen punkter spredt tynnere utover. */
+    var skala = Math.max(0.6, Math.min(3, bredde / 390));
+    var ut = '<div class="stjerner">';
+    for (var i = 0; i < LAG.length; i++) {
+      var l = LAG[i];
+      ut += '<div class="stjernelag" style="'
+          + 'width:' + (l.r * 2) + 'px; height:' + (l.r * 2) + 'px;'
+          + 'box-shadow:' + felt(Math.round(l.antall * skala), bredde, l.glod) + ';'
+          + 'animation-duration:' + l.fart + 's"></div>';
+    }
+    return ut + '</div>';
+  }
+
   function bygg() {
     var alle = document.querySelectorAll('.scene');
     for (var i = 0; i < alle.length; i++) {
@@ -79,6 +130,13 @@
       if (hus.childElementCount) continue;
       var f = FORM[hus.dataset.form === 'bred' ? 'bred' : 'smal'];
       var ut = '<div class="foto"></div><div class="vask"></div>';
+
+      /* Stjernefeltet bygges bare for sitt eget motiv. Skjermen eier
+         valget, så vi leser det av forelderen. */
+      var skjerm = hus.closest ? hus.closest('.skjerm') : null;
+      if (skjerm && skjerm.dataset.bak === 'stjerner') {
+        ut += stjerner(hus.offsetWidth || (skjerm && skjerm.offsetWidth) || 390);
+      }
 
       for (var j = 0; j < f.dis.length; j++) {
         var d = f.dis[j];
@@ -102,13 +160,119 @@
     }
   }
 
+  /* ------------------------------------------------------ pekeren */
+
+  var DEMPING = 0.055;   /* hvor fort vi nærmer oss målet per bilde */
+  var KRAFT   = 0.05;    /* andel av avstanden fra midten, som animate-ui */
+  var maalX = 0, maalY = 0, naaX = 0, naaY = 0, gaar = false;
+
+  function rolig() {
+    return !!(window.matchMedia
+           && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function sett() {
+    var alle = document.querySelectorAll('.scene');
+    for (var i = 0; i < alle.length; i++) {
+      alle[i].style.setProperty('--px', naaX.toFixed(2));
+      alle[i].style.setProperty('--py', naaY.toFixed(2));
+    }
+  }
+
+  /* Vi følger ikke pekeren, vi nærmer oss den. Uten dempingen rykker
+     flaten med hver eneste musebevegelse, og da leses den som et
+     grensesnitt i stedet for som luft. */
+  function puls() {
+    naaX += (maalX - naaX) * DEMPING;
+    naaY += (maalY - naaY) * DEMPING;
+    sett();
+    if (Math.abs(maalX - naaX) > 0.05 || Math.abs(maalY - naaY) > 0.05) {
+      requestAnimationFrame(puls);
+    } else {
+      gaar = false;
+    }
+  }
+
+  function sikt(e) {
+    if (rolig()) return;
+    var m = (e.target && e.target.closest && e.target.closest('.skjerm'))
+         || document.querySelector('.skjerm');
+    if (!m) return;
+    var r = m.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    maalX = -(e.clientX - (r.left + r.width / 2)) * KRAFT;
+    maalY = -(e.clientY - (r.top + r.height / 2)) * KRAFT;
+    if (!gaar) { gaar = true; requestAnimationFrame(puls); }
+  }
+
+  function slipp() {
+    if (rolig()) return;
+    maalX = 0; maalY = 0;
+    if (!gaar) { gaar = true; requestAnimationFrame(puls); }
+  }
+
+  /* Pause når fanen ligger i bakgrunnen. Animasjonene er lange og
+     billige, men de koster batteri på en telefon som ligger i lomma. */
+  function synlighet() {
+    var alle = document.querySelectorAll('.scene');
+    for (var i = 0; i < alle.length; i++) {
+      alle[i].classList.toggle('scene--pause', document.hidden);
+    }
+  }
+
+  function lytt() {
+    if (rolig()) return;
+    document.addEventListener('pointermove', sikt, { passive: true });
+    document.addEventListener('pointerdown', sikt, { passive: true });
+    document.addEventListener('pointerleave', slipp, { passive: true });
+    document.addEventListener('visibilitychange', synlighet);
+  }
+
   /* Eksponert så sider som bygger scener etter innlasting — galleriet
      og menysiden — kan be om en ny runde. */
   window.byggScene = bygg;
 
+  /* Bytter du motiv mens siden står åpen, holder det ikke å bytte
+     bildet: stjernefeltet finnes bare for sitt eget motiv, så scenen
+     må bygges på nytt. */
+  function folgMotiv() {
+    var skjerm = document.querySelector('.skjerm');
+    if (!skjerm || !window.MutationObserver) return;
+    var forrige = skjerm.dataset.bak;
+    new MutationObserver(function () {
+      if (skjerm.dataset.bak === forrige) return;
+      forrige = skjerm.dataset.bak;
+      var alle = document.querySelectorAll('.scene');
+      for (var i = 0; i < alle.length; i++) alle[i].innerHTML = '';
+      bygg();
+    }).observe(skjerm, { attributes: true, attributeFilter: ['data-bak'] });
+  }
+
+  /* Feltet er bygget for én bredde. Snur du telefonen, eller drar i
+     et vindu, må det bygges om — ellers står halve himmelen utenfor
+     kanten. Bare ved reell endring, ikke ved hver piksel. */
+  function folgBredde() {
+    var sist = window.innerWidth;
+    var klokke;
+    window.addEventListener('resize', function () {
+      if (Math.abs(window.innerWidth - sist) < 80) return;
+      sist = window.innerWidth;
+      var skjerm = document.querySelector('.skjerm');
+      if (!skjerm || skjerm.dataset.bak !== 'stjerner') return;
+      clearTimeout(klokke);
+      klokke = setTimeout(function () {
+        var alle = document.querySelectorAll('.scene');
+        for (var i = 0; i < alle.length; i++) alle[i].innerHTML = '';
+        bygg();
+      }, 250);
+    }, { passive: true });
+  }
+
+  function opp() { bygg(); lytt(); folgMotiv(); folgBredde(); }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bygg);
+    document.addEventListener('DOMContentLoaded', opp);
   } else {
-    bygg();
+    opp();
   }
 })();

@@ -1703,12 +1703,15 @@ img.kua-liten {
 
    Tallene er bevisst små. Over cirka 0.2 slutter det å lese som
    dybde og begynner å lese som at bakgrunnen sklir. */
-.scene .dis--1 { translate: 0 calc(var(--rull, 0) * -0.035px); }
-.scene .dis--2 { translate: 0 calc(var(--rull, 0) * -0.075px); }
-.scene .dis--3 { translate: 0 calc(var(--rull, 0) * -0.05px);  }
-.scene .bue    { translate: 0 calc(var(--rull, 0) * -0.06px);  }
-.scene .boble  { translate: 0 calc(var(--rull, 0) * -0.17px);  }
-.scene .dugg   { translate: 0 calc(var(--rull, 0) * -0.02px);  }
+/* Andre ledd er pekeren: --px og --py settes av flyt-scene.js og er
+   allerede dempet og skalert der. Tallene her er bare hvor langt
+   fram i rommet laget står — boblene nærmest, duggen lengst unna. */
+.scene .dis--1 { translate: calc(var(--px, 0) * 0.5px)  calc(var(--rull, 0) * -0.035px + var(--py, 0) * 0.5px);  }
+.scene .dis--2 { translate: calc(var(--px, 0) * 0.9px)  calc(var(--rull, 0) * -0.075px + var(--py, 0) * 0.9px);  }
+.scene .dis--3 { translate: calc(var(--px, 0) * 0.7px)  calc(var(--rull, 0) * -0.05px  + var(--py, 0) * 0.7px);  }
+.scene .bue    { translate: calc(var(--px, 0) * 0.6px)  calc(var(--rull, 0) * -0.06px  + var(--py, 0) * 0.6px);  }
+.scene .boble  { translate: calc(var(--px, 0) * 1.4px)  calc(var(--rull, 0) * -0.17px  + var(--py, 0) * 1.4px);  }
+.scene .dugg   { translate: calc(var(--px, 0) * 0.3px)  calc(var(--rull, 0) * -0.02px  + var(--py, 0) * 0.3px);  }
 
 /* --- 3 · SIDESKIFTET ---------------------------------------
    Skjermene er egne dokumenter, så overgangen går via view
@@ -2334,22 +2337,22 @@ html, body { background: #080D16; }
 .vurdering .pille { min-height: 48px; font-size: 12.5px; letter-spacing: .06em; }
 .vurdering .pille[aria-pressed="true"] { border-color: var(--kant-sterk); background: color-mix(in srgb, var(--blekk) 14%, var(--glass-tett)); }
 
-/* Sorter: utsagn med brikker under. */
+/* Sorter: utsagn med valg under. */
 .sorter { display: flex; flex-direction: column; gap: 10px; }
 .sortrad { padding: 13px 14px; }
 .sortrad p { margin: 0 0 10px; font-size: 15px; line-height: 1.4; color: var(--blekk); }
 .valgrad { display: flex; gap: 6px; }
-.brikke {
+.sortvalg {
   flex: 1; min-width: 0; min-height: 38px; padding: 0 6px;
   border-radius: 999px; border: 1px solid var(--kant-linje);
   background: var(--glass-tynn); color: var(--blekk-2);
   font: 500 10.5px/1 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase;
   cursor: pointer;
 }
-.brikke[aria-pressed="true"] { background: color-mix(in srgb, var(--blekk) 16%, var(--glass-tett)); color: var(--blekk); border-color: var(--kant-sterk); }
-.brikke.rett { --merke: var(--rett); }
-.brikke.feil { --merke: var(--feil); }
-.brikke.rett, .brikke.feil {
+.sortvalg[aria-pressed="true"] { background: color-mix(in srgb, var(--blekk) 16%, var(--glass-tett)); color: var(--blekk); border-color: var(--kant-sterk); }
+.sortvalg.rett { --merke: var(--rett); }
+.sortvalg.feil { --merke: var(--feil); }
+.sortvalg.rett, .sortvalg.feil {
   border-color: color-mix(in srgb, var(--merke) 60%, transparent);
   background: color-mix(in srgb, var(--merke) 20%, var(--glass));
   color: var(--blekk);
@@ -2405,4 +2408,89 @@ html, body { overflow-x: hidden; overscroll-behavior-x: none; }
   overflow-x: hidden;
   overscroll-behavior-x: none;
   touch-action: pan-y pinch-zoom;
+}
+
+
+/* ============================================================
+   1 · STJERNENE
+
+   Eget motiv, ikke et lag alle motivene har: data-bak="stjerner"
+   bytter fotoet mot en himmel og slår på feltet.
+
+   Tre lag som siger oppover i ulik fart — det er farten som gir
+   dybden, ikke størrelsen alene. Hvert lag er ett element med en
+   lang box-shadow-liste, og et ::after som arver den samme lista
+   2000 px lenger ned. Når laget har beveget seg 2000 px opp, står
+   kopien nøyaktig der originalen sto, og sløyfa er sømløs.
+
+   Punktene har glød og ikke skarp kant. Regel én i scenen gjelder
+   her også: en stjerne er et lys, ikke en piksel.
+   ============================================================ */
+
+.skjerm[data-bak="stjerner"] .scene .foto {
+  background-image:
+    radial-gradient(120% 80% at 72% 8%,
+      color-mix(in srgb, var(--grunn-1) 70%, transparent), transparent 62%),
+    radial-gradient(130% 90% at 18% 96%,
+      color-mix(in srgb, var(--grunn-3) 62%, transparent), transparent 58%),
+    linear-gradient(168deg, var(--grunn-2), var(--grunn-1));
+  background-size: cover;
+  opacity: 1;
+  filter: none;
+}
+
+.scene .stjerner {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: .9;
+  translate: calc(var(--px, 0) * 0.4px) calc(var(--py, 0) * 0.4px);
+}
+
+.scene .stjernelag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: transparent;
+  animation-name: stjernefall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* Kopien under. box-shadow: inherit henter hele lista fra forelderen,
+   så feltet finnes bare ett sted i minnet. */
+.scene .stjernelag::after {
+  content: "";
+  position: absolute;
+  top: 2000px;
+  left: 0;
+  width: inherit;
+  height: inherit;
+  border-radius: 50%;
+  box-shadow: inherit;
+}
+
+@keyframes stjernefall {
+  from { transform: translateY(0) }
+  to   { transform: translateY(-2000px) }
+}
+
+/* I de lyse temaene er himmelen lys, og da skal stjernene nesten
+   ikke være der. De blir et anstrøk, ikke et motiv. */
+.skjerm[data-tema="klar"] .scene .stjerner,
+.skjerm[data-tema="lys"]  .scene .stjerner { opacity: .28; }
+
+
+/* --- Pause når fanen ligger i bakgrunnen ---------------------
+   Animasjonene er lange og billige, men de koster batteri på en
+   telefon som ligger i lomma med skjermen av. */
+.scene--pause * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene .stjernelag { animation: none; }
+  .scene .stjerner,
+  .scene .dis--1, .scene .dis--2, .scene .dis--3,
+  .scene .bue, .scene .boble, .scene .dugg { --px: 0; --py: 0; }
 }

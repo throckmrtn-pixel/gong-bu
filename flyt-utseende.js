@@ -19,10 +19,29 @@
 (function () {
   "use strict";
 
+  /* Et motiv uten «bilde» tegnes i stedet, både som bakgrunn og som
+     miniatyr. Stjernene er det første av dem: himmelen kommer fra
+     temafargene og feltet bygges av flyt-scene.js. */
   var MOTIV = [
-    { id: 'ror',    navn: 'Rør',    bilde: 'bakgrunn-natt.webp', lys: 'bakgrunn-dag.webp' },
-    { id: 'blomst', navn: 'Blomst', bilde: 'blomst-natt.webp',   lys: 'blomst-dag.webp'   }
+    { id: 'ror',      navn: 'Rør',      bilde: 'bakgrunn-natt.webp', lys: 'bakgrunn-dag.webp' },
+    { id: 'blomst',   navn: 'Blomst',   bilde: 'blomst-natt.webp',   lys: 'blomst-dag.webp'   },
+    { id: 'stjerner', navn: 'Stjerner' }
   ];
+
+  /* Miniatyr for et tegnet motiv: noen punkter over en himmel. */
+  function tegnetMiniatyr(lystTema) {
+    var p = lystTema ? 'rgba(40,55,90,.45)' : 'rgba(255,255,255,.85)';
+    var prikker = [[22,26,1],[58,14,1.4],[80,38,1],[34,62,1.2],
+                   [68,72,1],[14,80,1],[88,66,1.3],[46,40,1]];
+    var ut = prikker.map(function (d) {
+      return 'radial-gradient(' + d[2] + 'px ' + d[2] + 'px at '
+           + d[0] + '% ' + d[1] + '%, ' + p + ', transparent)';
+    });
+    ut.push(lystTema
+      ? 'linear-gradient(168deg, #C6D6EA, #9FB6D4)'
+      : 'linear-gradient(168deg, #16203A, #070C18)');
+    return ut.join(',');
+  }
 
   var TEMA = [
     { id: 'auto',  navn: 'Auto' },
@@ -137,7 +156,10 @@
     var lystTema = skjerm.dataset.tema === 'klar' || skjerm.dataset.tema === 'lys';
     Array.prototype.forEach.call(ark.querySelectorAll('.bildevalg button'), function (b) {
       var m = MOTIV.filter(function (x) { return x.id === b.dataset.bak; })[0];
-      b.style.backgroundImage = 'url("' + (lystTema ? m.lys : m.bilde) + '")';
+      if (!m) return;
+      b.style.backgroundImage = m.bilde
+        ? 'url("' + (lystTema ? m.lys : m.bilde) + '")'
+        : tegnetMiniatyr(lystTema);
     });
   }
 
