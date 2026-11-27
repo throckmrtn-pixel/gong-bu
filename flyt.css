@@ -882,13 +882,14 @@ h2 { font-size: 17px; font-weight: 500; letter-spacing: -.02em; }
 .tab {
   position: relative;
   flex-shrink: 0;
-  display: flex;
-  justify-content: center;
+  /* Fire like spalter, ikke flex. Da ligger hver fane i sin egen
+     celle, og pilla kan vokse og krympe uten å dytte naboene
+     sidelengs. Flex gjorde det: den aktive var bredere, og alt til
+     høyre for den flyttet seg hver gang du byttet side. */
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
-  /* Fast bredde, ikke fit-content: den aktive pilla er bredere enn
-     de andre, så en kapsel som krymper til innholdet ville flyttet
-     seg sidelengs hver gang du bytter side. Nå står kapselen i ro
-     og bare pilla inni beveger seg. */
+  /* Fast bredde, ikke fit-content, så kapselen står i ro. */
   width: 274px;
   max-width: calc(100% - (var(--kant) * 2));
   margin: 0 auto var(--takt);
@@ -931,11 +932,12 @@ h2 { font-size: 17px; font-weight: 500; letter-spacing: -.02em; }
 .tab a {
   position: relative;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 14px;
+  gap: 5px;
+  min-height: 50px;
+  padding: 0 4px;
   border-radius: var(--r-pille);
   text-decoration: none;
   color: var(--blekk-3);
@@ -949,17 +951,24 @@ h2 { font-size: 17px; font-weight: 500; letter-spacing: -.02em; }
 .tab a:hover { color: var(--blekk); }
 .tab a:hover svg { opacity: .95; }
 
-/* Etiketten kollapser på alt som ikke er den aktive siden. Fire
-   etiketter ved siden av hverandre er fire ord du uansett ikke
-   leser; ett ord på den du står i er en posisjonsangivelse. */
+/* Etiketten står under ikonet, og den står på alle fire.
+
+   Dette var omvendt før: bare den aktive hadde ord, resten var
+   ikon alene — fordi fire etiketter ved siden av hverandre er
+   fire ord du ikke leser. Men det argumentet gjaldt da de lå på
+   rekke. Under ikonet ligger ordet der ikonet allerede er, og
+   koster ingen bredde. Da er det ikke støy, det er navnet på
+   tingen — og du slipper å tyde et piktogram for å finne fram.
+
+   Overgangen ligger igjen fordi baren fremdeles kan krympe ved
+   rulling; da er det denne som kollapser dem. */
 .tab a span {
   display: block;
-  max-width: 0;
-  margin-left: 0;
-  opacity: 0;
+  max-height: 14px;
+  opacity: .78;
   overflow: hidden;
   white-space: nowrap;
-  transition: max-width .34s var(--skarp), margin-left .34s var(--skarp), opacity .2s;
+  transition: max-height .3s var(--skarp), opacity .2s, margin .3s var(--skarp);
 }
 
 /* Pilla er ikke en plate lagt oppå glasset — den er lys som står
@@ -968,7 +977,7 @@ h2 { font-size: 17px; font-weight: 500; letter-spacing: -.02em; }
 .tab a[aria-current="page"] {
   color: var(--blekk);
   font-weight: 600;
-  padding: 0 17px;
+  padding: 0 4px;
   background:
     radial-gradient(130% 150% at 50% 0%,
       color-mix(in srgb, var(--fag-tone) 34%, transparent), transparent 72%),
@@ -979,7 +988,7 @@ h2 { font-size: 17px; font-weight: 500; letter-spacing: -.02em; }
     0 2px 9px -4px rgba(14,26,52,.4);
 }
 .tab a[aria-current="page"] svg { opacity: 1; }
-.tab a[aria-current="page"] span { max-width: 90px; margin-left: 10px; opacity: 1; }
+.tab a[aria-current="page"] span { opacity: 1; }
 
 /* Lyset som siver ut under den aktive pilla. Myk flekk, ingen
    strek — samme språk som scenen. */
@@ -1110,11 +1119,16 @@ svg.ikon--loop .skive {
 /* Baren krymper når du ruller nedover, og kommer tilbake når du
    ruller opp. Etiketten er det første som går: den er en
    posisjonsangivelse, og du vet hvor du er når du leser. */
-.tab--liten { padding: 3px; }
-.tab--liten a { min-height: 36px; }
-.tab--liten a[aria-current="page"] span { max-width: 0; margin-left: 0; opacity: 0; }
-.tab--liten a svg { transform: scale(.88); }
-.tab--liten a[aria-current="page"] svg { transform: scale(.96); }
+.tab--liten { padding: 4px; }
+.tab--liten a { min-height: 38px; gap: 0; }
+/* Begge selektorene trengs. `.tab a[aria-current="page"] span`
+   over har én attributtvelger mer enn `.tab--liten a span`, og
+   vinner derfor på spesifisitet — den aktive etiketten ble stående
+   synlig i en bar som var krympet bort under den. */
+.tab--liten a span,
+.tab--liten a[aria-current="page"] span { max-height: 0; opacity: 0; }
+.tab--liten a svg { transform: scale(.9); }
+.tab--liten a[aria-current="page"] svg { transform: scale(1); }
 
 @media (prefers-reduced-motion: reduce) {
   .tab a svg.ikon--tegn > *,
