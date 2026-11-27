@@ -133,6 +133,15 @@
 <script src="flyt-fag.js"></script>
 <script src="flyt-ui.js"></script>
 <script>
+/* Overskriften følger faget. Fag som ikke står her, beholder sin. */
+document.addEventListener('DOMContentLoaded', function () {
+  var EMNE = { inec1821: 'Organisasjonsstruktur' };
+  var s = document.getElementById('skjerm');
+  var h = document.getElementById('fag');
+  if (s && h && EMNE[s.dataset.fag]) h.textContent = EMNE[s.dataset.fag];
+});
+</script>
+<script>
 (function () {
   "use strict";
 

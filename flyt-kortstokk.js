@@ -300,11 +300,11 @@
         var p = lag("p"); p.textContent = u[0]; rad.append(p);
         var vr = lag("div", "valgrad");
         k.kategorier.forEach(function (kat, ki) {
-          var b = lag("button", "brikke"); b.type = "button"; b.textContent = kat;
+          var b = lag("button", "sortvalg"); b.type = "button"; b.textContent = kat;
           b.setAttribute("aria-pressed", "false");
           b.onclick = function () {
             if (rad.dataset.laast) return;
-            vr.querySelectorAll(".brikke").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+            vr.querySelectorAll(".sortvalg").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
             b.setAttribute("aria-pressed", "true"); svar[ui] = ki;
             if (Object.keys(svar).length === utsagn.length) sjekk.disabled = false;
           };
@@ -318,7 +318,7 @@
         var riktige = 0;
         s.querySelectorAll(".sortrad").forEach(function (rad, ui) {
           rad.dataset.laast = "1";
-          var b = rad.querySelectorAll(".brikke");
+          var b = rad.querySelectorAll(".sortvalg");
           var fasit = utsagn[ui][1];
           if (svar[ui] === fasit) riktige++;
           else b[svar[ui]].classList.add("feil");
