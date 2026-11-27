@@ -2306,3 +2306,83 @@ a.toppbar:hover .bytt { color: var(--blekk); border-color: var(--kant-sterk); }
   color-scheme: dark light;
 }
 html, body { background: #080D16; }
+
+
+/* ============================================================
+   KORTSTOKKEN  (kortstokk.html)
+
+   Korttypene for teorifag: sorter, koble par, finn feilen, case
+   med sjekkliste, og egenvurdering i tre trinn. Alt henter farge
+   fra tokens over, så de følger temaene uten egne verdier.
+   ============================================================ */
+
+.innhold { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 8px; scrollbar-width: none; }
+.innhold::-webkit-scrollbar { display: none; }
+
+.typeord { color: var(--puls); }
+.merke-ukontrollert { color: #C98A3B; }
+.skjerm[data-tema="staal"] .merke-ukontrollert,
+.skjerm[data-tema="glo"] .merke-ukontrollert,
+.skjerm[data-tema="natt"] .merke-ukontrollert,
+.skjerm[data-tema="mork"] .merke-ukontrollert { color: #F1C489; }
+
+.fasit .brod b, .etterord b { font-weight: 600; color: var(--blekk); }
+.kilde { margin: 10px 0 0; font-size: 12px; color: var(--blekk-3); }
+
+/* Egenvurdering — satt, nesten, bomma. */
+.vurdering { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.vurdering .pille { min-height: 48px; font-size: 12.5px; letter-spacing: .06em; }
+.vurdering .pille[aria-pressed="true"] { border-color: var(--kant-sterk); background: color-mix(in srgb, var(--blekk) 14%, var(--glass-tett)); }
+
+/* Sorter: utsagn med brikker under. */
+.sorter { display: flex; flex-direction: column; gap: 10px; }
+.sortrad { padding: 13px 14px; }
+.sortrad p { margin: 0 0 10px; font-size: 15px; line-height: 1.4; color: var(--blekk); }
+.valgrad { display: flex; gap: 6px; }
+.brikke {
+  flex: 1; min-width: 0; min-height: 38px; padding: 0 6px;
+  border-radius: 999px; border: 1px solid var(--kant-linje);
+  background: var(--glass-tynn); color: var(--blekk-2);
+  font: 500 10.5px/1 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+  cursor: pointer;
+}
+.brikke[aria-pressed="true"] { background: color-mix(in srgb, var(--blekk) 16%, var(--glass-tett)); color: var(--blekk); border-color: var(--kant-sterk); }
+.brikke.rett { --merke: var(--rett); }
+.brikke.feil { --merke: var(--feil); }
+.brikke.rett, .brikke.feil {
+  border-color: color-mix(in srgb, var(--merke) 60%, transparent);
+  background: color-mix(in srgb, var(--merke) 20%, var(--glass));
+  color: var(--blekk);
+}
+
+/* Koble par. */
+.par { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; align-items: start; }
+.par .kol { display: flex; flex-direction: column; gap: 8px; }
+.par .svar { min-height: 52px; font-size: 14px; line-height: 1.3; padding-top: 8px; padding-bottom: 8px; text-align: left; }
+.par .svar[aria-pressed="true"] { border-color: var(--kant-sterk); background: color-mix(in srgb, var(--blekk) 14%, var(--glass-tett)); }
+
+/* Finn feilen: setningen er knapper som brytes som tekst. */
+.setning { font-family: "Space Grotesk", sans-serif; font-weight: 300; font-size: 21px; line-height: 1.5; letter-spacing: -.02em; color: var(--blekk); margin: 10px 0 0; }
+.bit {
+  display: inline; text-align: inherit;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  font: inherit; color: inherit; background: none; border: 0; padding: 1px 3px; margin: 0 -1px;
+  border-radius: 6px; cursor: pointer;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--blekk) 35%, transparent);
+}
+.bit:hover { background: color-mix(in srgb, var(--blekk) 8%, transparent); }
+.bit.rett { background: color-mix(in srgb, var(--rett) 28%, transparent); box-shadow: none; }
+.bit.feil { background: color-mix(in srgb, var(--feil) 28%, transparent); box-shadow: none; }
+
+/* Case. */
+.casetekst { font-size: 15px; line-height: 1.55; color: var(--blekk-2); margin: 8px 0 12px; }
+.sjekk { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sjekk label { display: flex; gap: 11px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; color: var(--blekk-2); cursor: pointer; }
+.sjekk input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--puls); flex-shrink: 0; }
+
+/* Slutten av økta. */
+.oktslutt { text-align: center; padding-top: 40px; }
+.oktslutt .tall { display: flex; justify-content: center; gap: 28px; margin-top: 22px; }
+.oktslutt .tall b { display: block; font: 200 40px/1 "Space Grotesk", sans-serif; letter-spacing: -.04em; color: var(--blekk); }
+.oktslutt .tall span { font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--blekk-3); }
+.telemetri [data-merke] { white-space: nowrap; }

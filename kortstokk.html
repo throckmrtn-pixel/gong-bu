@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#51688A">
+<title>Øv · gong-bu</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="flyt.css">
+</head>
+<body>
+
+<!-- Kortstokken for teorifag. Kortene står i kort/<fag>-kap<n>.js,
+     ikke i vaulten. Adressen styrer økta:
+       kortstokk.html?fag=inec1821            blandet økt
+       kortstokk.html?fag=inec1821&nivaa=2    bare nivå 2
+       kortstokk.html?fag=inec1821&seksjon=3.4 bare ett delkapittel -->
+<div class="skjerm" data-tema-auto data-tema="staal" data-fag="inec1821" id="skjerm">
+  <div class="scene"></div>
+  <div class="statuslinje" aria-hidden="true">
+    <span>9:41</span>
+    <span class="ikoner">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7.5" width="3" height="3.5" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.6" y="0.6" width="21" height="10.8" rx="3" stroke="currentColor" stroke-opacity=".5" stroke-width="1.1"/><rect x="2.2" y="2.2" width="17" height="7.6" rx="1.8" fill="currentColor"/></svg>
+    </span>
+  </div>
+
+  <header class="topp" style="gap:11px">
+    <a class="rund" href="hjem.html" aria-label="Tilbake til hjem" style="width:40px;height:40px">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <div class="fremdrift"><i data-fremdrift style="width:0%"></i></div>
+    <span class="etikett" data-indeks>— / —</span>
+  </header>
+
+  <div class="telemetri">
+    <span class="nivaa" data-nivaa>Øv</span>
+    <span class="strek"></span>
+    <span class="etikett" style="font-size:8.5px" data-merke></span>
+  </div>
+
+  <main class="innhold" data-innhold aria-live="polite"></main>
+
+  <div class="sokkel sokkel--lav" data-sokkel></div>
+  <div class="hjemstrek" aria-hidden="true"><i></i></div>
+</div>
+
+<script src="flyt-utseende.js"></script>
+<script src="flyt-tid.js"></script>
+<script src="flyt-scene.js"></script>
+<script src="flyt-fag.js"></script>
+<script src="flyt-ui.js"></script>
+<script src="flyt-data.js"></script>
+<script src="kort/inec1821-kap3.js"></script>
+<script src="flyt-kortstokk.js"></script>
+</body>
+</html>

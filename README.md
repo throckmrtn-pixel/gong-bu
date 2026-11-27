@@ -70,6 +70,36 @@ forfalte, og forfalte kort kommer først.
 
 ---
 
+## Kortstokken (teorifag)
+
+Teorifag har ikke begrepsnotater i vaulten, så kortene står i repoet:
+én fil per kapittel i `kort/`, for eksempel `kort/inec1821-kap3.js`.
+Skjermen er `kortstokk.html`, og hjem sender deg dit når faget har en
+kortstokk (i dag bare INEC1821). Flisene blir Nivå 1–3 og Case.
+
+```
+kortstokk.html?fag=inec1821             blandet økt, inntil 12 kort
+kortstokk.html?fag=inec1821&nivaa=2     bare forklaringskort
+kortstokk.html?fag=inec1821&seksjon=3.4 bare ett delkapittel
+```
+
+Sju korttyper: `begrep`, `praksis`, `par`, `skriv`, `sorter`, `feil`,
+`case`. Formatet står øverst i kapittelfila.
+
+Forfalte kort kommer først. Nye kort kommer i bokas rekkefølge,
+delkapittel for delkapittel og nivå for nivå. Framdriften deler trapp
+med resten av appen. «Nesten» holder kortet på trinnet det står på.
+Bommer du, kommer kortet tilbake én gang til i samme økt.
+
+Kortene står med `sjekket: false` til du har lest dem, og vises med en
+oransje prikk og «ukontrollert» ved kilden. Er et kort feil, rett det
+eller slett det i fila.
+
+Nytt kapittel: lag `kort/inec1821-kap4.js` etter samme mønster og legg
+den til som `<script>` i `kortstokk.html`.
+
+---
+
 ## Verktøyene
 
 Kjører på maskinen din, ikke i pluginen. Tre grunner: API-nøkkelen havner
@@ -146,6 +176,7 @@ python3 -m http.server 8000      # → http://localhost:8000
 | `nivaa2.html` · `nivaa2-fasit.html` | Nivå 2 · forklaring og retting |
 | `nivaa3.html` | Nivå 3 · diskriminering |
 | `kode.html` | Kodespor for IN1000 |
+| `kortstokk.html` · `flyt-kortstokk.js` | Øving for teorifag. Kortene står i `kort/`. |
 | `oversikt.html` | Hva sitter / hva sitter ikke |
 | `bord.html` · `bordet.html` | Bredt dashbord, fast og responsivt |
 | `flyt.css` | **Designsystemet.** Alt visuelt bor her. |
