@@ -177,6 +177,7 @@ python3 -m http.server 8000      # → http://localhost:8000
 | `nivaa3.html` | Nivå 3 · diskriminering |
 | `kode.html` | Kodespor for IN1000 |
 | `kortstokk.html` · `flyt-kortstokk.js` | Øving for teorifag. Kortene står i `kort/`. |
+| `flyt-hjem-stokk.js` | Bytter ut plassholderne på hjem med ekte tall når faget har en kortstokk. |
 | `oversikt.html` | Hva sitter / hva sitter ikke |
 | `bord.html` · `bordet.html` | Bredt dashbord, fast og responsivt |
 | `flyt.css` | **Designsystemet.** Alt visuelt bor her. |

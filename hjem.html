@@ -309,31 +309,9 @@
 <script src="flyt-orb.js"></script>
 <script src="flyt-fag.js"></script>
 <script src="flyt-ui.js"></script>
-<script>
-/* Teorifag øver i kortstokken, ikke på begrepsskjermene. Flisene og
-   ØV-fanen peker dit når faget har en kortstokk; Kode blir Case. */
-function tilStokk() {
-  var STOKK = { inec1821: true };
-  var skjerm = document.getElementById('skjerm');
-  var fag = skjerm && skjerm.dataset.fag;
-  if (!STOKK[fag]) return;
-  var base = 'kortstokk.html?fag=' + fag;
-  var fliser = document.querySelectorAll('.fliser .flisknapp');
-  for (var i = 0; i < fliser.length; i++) {
-    fliser[i].setAttribute('href', base + '&nivaa=' + (i + 1));
-  }
-  var kode = fliser[3];
-  if (kode) {
-    kode.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>\n          Case';
-  }
-  var ov = document.querySelector('.tab a[href^="nivaa1.html"]');
-  if (ov) ov.setAttribute('href', base);
-}
-/* flyt-fag.js setter faget ved DOMContentLoaded. Lytteren her er
-   registrert etter dens, og kjører derfor etter. */
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tilStokk);
-else tilStokk();
-</script>
+<script src="flyt-data.js"></script>
+<script src="kort/inec1821-kap3.js"></script>
+<script src="flyt-hjem-stokk.js"></script>
 <script>
 /* Prototypen bytter tema utenfra. */
 window.addEventListener('message', function (e) {
