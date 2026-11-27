@@ -5,14 +5,13 @@
 
    Forrige utgave tegnet lyset som bånd: streker som strømmet over
    flaten. Det ga striper. Her er det samme lyset gjort om til
-   volum — store uskarpe flekker, en myk kuleform, noen bobler og
-   en dis langs bunnen. Ingen kanter, ingen linjer, ingenting som
-   gjentar seg.
+   volum — store uskarpe flekker, en myk kuleform og en dis langs
+   bunnen. Ingen kanter, ingen linjer, ingenting som gjentar seg.
 
    Reglene for laget, hvis du skal røre det:
 
      · Ingenting her har en skarp kant. Alt som er en flekk har
-       blur, alt som har kontur er en boble med mykt rim.
+       blur, og de eneste punktene — stjernene — har glød.
      · Ingenting beveger seg raskere enn førti sekunder. Går det
        fortere leses det som en animasjon i stedet for som luft.
      · Alt er dekorativt. Skjermene virker uten scenen.
@@ -21,14 +20,14 @@
 
      0  foto      bakgrunnsbildet, og en vask av temaets grunnfarge
                    over det
-     1  stjerner  bare for motivet «stjerner»: tre lag med lyspunkter
-                   som siger oppover i ulik fart
-     2  dis       tre store uskarpe lysflekker som driver
+     1  stjerner  valgfritt: tre lag med lyspunkter som siger oppover
+                   i ulik fart, over hvilket som helst bilde
+     2  dis       tre blåhvite lysflekker som driver, og to farger —
+                   en kjølig og en varm — lagt additivt oppå
      3  bue       en diger, myk kulekant oppe til høyre
-     4  bobler    tre gjennomsiktige kuler med mykt rim
-     5  dugg      lysdisen langs nedre kant
-     6  skrim     slør som gir tekst øverst noe å stå på
-     7  korn      så gradientene ikke ser digitale ut
+     4  dugg      lysdisen langs nedre kant
+     5  skrim     slør som gir tekst øverst noe å stå på
+     6  korn      så gradientene ikke ser digitale ut
 
    Peker: hele scenen forskyves bort fra musa eller fingeren, hvert
    lag litt ulikt, så flaten får dybde. Bevegelsen dempes mot målet i
@@ -52,12 +51,11 @@
         { x: -42, y:  40, b: 100, h:  64, f: 2, takt: 'b' },   /* dyp blå, nede til venstre */
         { x: -16, y:  -2, b:  76, h:  44, f: 3, takt: 'c' }    /* mykner overgangen */
       ],
+      farge: [
+        { x: -20, y: 10, b: 86, h: 52, f: 4, takt: 'a' },   /* kjølig, til venstre */
+        { x:  40, y: 48, b: 92, h: 58, f: 5, takt: 'b' }    /* varm, nede til høyre */
+      ],
       bue:    { x: 38, y: -30, d: 104 },
-      bobler: [
-        { x: 60, y:  3, d: 24, takt: 'b' },
-        { x: 14, y: 24, d: 13, takt: 'c' },
-        { x: 84, y: 31, d:  9, takt: 'a' }
-      ]
     },
     bred: {
       dis: [
@@ -65,12 +63,11 @@
         { x: -22, y:  26, b:  74, h:  92, f: 2, takt: 'b' },
         { x:  10, y: -16, b:  58, h:  70, f: 3, takt: 'c' }
       ],
+      farge: [
+        { x: -12, y:  6, b: 60, h: 86, f: 4, takt: 'a' },
+        { x:  58, y: 34, b: 64, h: 90, f: 5, takt: 'b' }
+      ],
       bue:    { x: 58, y: -46, d: 62 },
-      bobler: [
-        { x: 70, y: 42, d: 16, takt: 'b' },
-        { x: 14, y: 58, d: 10, takt: 'c' },
-        { x: 46, y: 72, d:  7, takt: 'a' }
-      ]
     }
   };
 
@@ -134,8 +131,8 @@
       /* Stjernefeltet bygges bare for sitt eget motiv. Skjermen eier
          valget, så vi leser det av forelderen. */
       var skjerm = hus.closest ? hus.closest('.skjerm') : null;
-      if (skjerm && skjerm.dataset.bak === 'stjerner') {
-        ut += stjerner(hus.offsetWidth || (skjerm && skjerm.offsetWidth) || 390);
+      if (skjerm && skjerm.dataset.stjerner === 'ja') {
+        ut += stjerner(hus.offsetWidth || skjerm.offsetWidth || 390);
       }
 
       for (var j = 0; j < f.dis.length; j++) {
@@ -143,14 +140,17 @@
         ut += '<div class="dis dis--' + d.f + ' driv-' + d.takt + '" style="' + boks(d) + '"></div>';
       }
 
+      /* Fargene legges additivt oppå disen: de maler ikke, de legger
+         til lys. Derfor leses de som prisme i glasset og ikke som
+         kulørte flekker. */
+      for (var m = 0; m < f.farge.length; m++) {
+        var g = f.farge[m];
+        ut += '<div class="dis dis--' + g.f + ' farge-' + g.takt + '" style="'
+            + boks(g) + '"></div>';
+      }
+
       ut += '<div class="bue driv-a" style="left:' + f.bue.x + '%; top:' + f.bue.y
           + '%; width:' + f.bue.d + '%; aspect-ratio:1"></div>';
-
-      for (var k = 0; k < f.bobler.length; k++) {
-        var b = f.bobler[k];
-        ut += '<div class="boble driv-' + b.takt + '" style="left:' + b.x + '%; top:' + b.y
-            + '%; width:' + b.d + '%; aspect-ratio:1"></div>';
-      }
 
       ut += '<div class="dugg"></div>'
           + '<div class="skrim"></div>'
@@ -238,14 +238,15 @@
   function folgMotiv() {
     var skjerm = document.querySelector('.skjerm');
     if (!skjerm || !window.MutationObserver) return;
-    var forrige = skjerm.dataset.bak;
+    var forrige = skjerm.dataset.bak + '|' + skjerm.dataset.stjerner;
     new MutationObserver(function () {
-      if (skjerm.dataset.bak === forrige) return;
-      forrige = skjerm.dataset.bak;
+      var naa = skjerm.dataset.bak + '|' + skjerm.dataset.stjerner;
+      if (naa === forrige) return;
+      forrige = naa;
       var alle = document.querySelectorAll('.scene');
       for (var i = 0; i < alle.length; i++) alle[i].innerHTML = '';
       bygg();
-    }).observe(skjerm, { attributes: true, attributeFilter: ['data-bak'] });
+    }).observe(skjerm, { attributes: true, attributeFilter: ['data-bak', 'data-stjerner'] });
   }
 
   /* Feltet er bygget for én bredde. Snur du telefonen, eller drar i
@@ -258,7 +259,7 @@
       if (Math.abs(window.innerWidth - sist) < 80) return;
       sist = window.innerWidth;
       var skjerm = document.querySelector('.skjerm');
-      if (!skjerm || skjerm.dataset.bak !== 'stjerner') return;
+      if (!skjerm || skjerm.dataset.stjerner !== 'ja') return;
       clearTimeout(klokke);
       klokke = setTimeout(function () {
         var alle = document.querySelectorAll('.scene');

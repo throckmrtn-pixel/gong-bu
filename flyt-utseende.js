@@ -19,29 +19,10 @@
 (function () {
   "use strict";
 
-  /* Et motiv uten «bilde» tegnes i stedet, både som bakgrunn og som
-     miniatyr. Stjernene er det første av dem: himmelen kommer fra
-     temafargene og feltet bygges av flyt-scene.js. */
   var MOTIV = [
-    { id: 'ror',      navn: 'Rør',      bilde: 'bakgrunn-natt.webp', lys: 'bakgrunn-dag.webp' },
-    { id: 'blomst',   navn: 'Blomst',   bilde: 'blomst-natt.webp',   lys: 'blomst-dag.webp'   },
-    { id: 'stjerner', navn: 'Stjerner' }
+    { id: 'ror',    navn: 'Rør',    bilde: 'bakgrunn-natt.webp', lys: 'bakgrunn-dag.webp' },
+    { id: 'blomst', navn: 'Blomst', bilde: 'blomst-natt.webp',   lys: 'blomst-dag.webp'   }
   ];
-
-  /* Miniatyr for et tegnet motiv: noen punkter over en himmel. */
-  function tegnetMiniatyr(lystTema) {
-    var p = lystTema ? 'rgba(40,55,90,.45)' : 'rgba(255,255,255,.85)';
-    var prikker = [[22,26,1],[58,14,1.4],[80,38,1],[34,62,1.2],
-                   [68,72,1],[14,80,1],[88,66,1.3],[46,40,1]];
-    var ut = prikker.map(function (d) {
-      return 'radial-gradient(' + d[2] + 'px ' + d[2] + 'px at '
-           + d[0] + '% ' + d[1] + '%, ' + p + ', transparent)';
-    });
-    ut.push(lystTema
-      ? 'linear-gradient(168deg, #C6D6EA, #9FB6D4)'
-      : 'linear-gradient(168deg, #16203A, #070C18)');
-    return ut.join(',');
-  }
 
   var TEMA = [
     { id: 'auto',  navn: 'Auto' },
@@ -67,8 +48,10 @@
   function bruk() {
     var bak  = les('bak', skjerm.dataset.bak || 'ror');
     var tema = les('tema', 'auto');
+    var stj  = les('stjerner', skjerm.dataset.stjerner || 'nei');
 
     skjerm.dataset.bak = bak;
+    skjerm.dataset.stjerner = stj;
 
     if (tema === 'auto') {
       delete skjerm.dataset.temaLaast;
@@ -76,7 +59,7 @@
       skjerm.dataset.temaLaast = '';
       skjerm.dataset.tema = tema;
     }
-    return { bak: bak, tema: tema };
+    return { bak: bak, tema: tema, stjerner: stj };
   }
 
   var na = bruk();
@@ -120,6 +103,17 @@
       +   '<p class="hjelp" style="margin-top:10px">Auto følger klokka: lyst på dagen, stål om ettermiddagen, mørkt om kvelden.</p>'
       + '</div>'
 
+      /* Stjernene er ikke et motiv, men et lag. De legger seg over
+         hvilket som helst bilde, og skal kunne slås av: bak et travelt
+         foto er de støy, bak et rolig er de dybde. Det kan bare du se. */
+      + '<div class="gruppe">'
+      +   '<span class="etikett">Bak glasset</span>'
+      +   '<div class="temavalg">'
+      +     '<button type="button" data-stjerner="nei" aria-pressed="false">Rolig</button>'
+      +     '<button type="button" data-stjerner="ja" aria-pressed="false">Stjerner</button>'
+      +   '</div>'
+      + '</div>'
+
       /* Ikke .sokkel her. Inngangsanimasjonen skjuler .sokkel, .seksjon
          og .topp til observatøren har sett dem, og arket bygges lenge
          etter at den har kjørt — en .sokkel her ville stått på
@@ -145,6 +139,7 @@
       if (b.hasAttribute('data-lukk')) { apne(false); return; }
       if (b.dataset.bak)  { skriv('bak', b.dataset.bak); }
       if (b.dataset.tema) { skriv('tema', b.dataset.tema); }
+      if (b.dataset.stjerner) { skriv('stjerner', b.dataset.stjerner); }
       na = bruk();
       /* Et fast tema endrer hvilken utgave av motivet som vises. */
       tegnBilder();
@@ -157,9 +152,7 @@
     Array.prototype.forEach.call(ark.querySelectorAll('.bildevalg button'), function (b) {
       var m = MOTIV.filter(function (x) { return x.id === b.dataset.bak; })[0];
       if (!m) return;
-      b.style.backgroundImage = m.bilde
-        ? 'url("' + (lystTema ? m.lys : m.bilde) + '")'
-        : tegnetMiniatyr(lystTema);
+      b.style.backgroundImage = 'url("' + (lystTema ? m.lys : m.bilde) + '")';
     });
   }
 
@@ -169,6 +162,9 @@
     });
     Array.prototype.forEach.call(ark.querySelectorAll('button[data-tema]'), function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.tema === na.tema));
+    });
+    Array.prototype.forEach.call(ark.querySelectorAll('button[data-stjerner]'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.stjerner === na.stjerner));
     });
   }
 

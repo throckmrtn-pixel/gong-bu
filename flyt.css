@@ -332,17 +332,6 @@ body {
 /* 3 · BOBLENE — gjennomsiktige kuler med lysrim. Den eneste
    tingen i scenen som har kontur, og den er myk og sitter bare
    på én side. */
-.scene .boble {
-  position: absolute;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 28%, var(--boblerim), transparent 44%),
-    radial-gradient(circle at 68% 76%, var(--boblerim), transparent 34%);
-  box-shadow: inset 0 0 30px -10px var(--boblerim);
-  opacity: .3;
-  will-change: transform;
-}
-
 /* 4 · DUGGEN — lysdisen langs nedre kant, der referansebildene
    har vann. */
 .scene .dugg {
@@ -1710,7 +1699,6 @@ img.kua-liten {
 .scene .dis--2 { translate: calc(var(--px, 0) * 0.9px)  calc(var(--rull, 0) * -0.075px + var(--py, 0) * 0.9px);  }
 .scene .dis--3 { translate: calc(var(--px, 0) * 0.7px)  calc(var(--rull, 0) * -0.05px  + var(--py, 0) * 0.7px);  }
 .scene .bue    { translate: calc(var(--px, 0) * 0.6px)  calc(var(--rull, 0) * -0.06px  + var(--py, 0) * 0.6px);  }
-.scene .boble  { translate: calc(var(--px, 0) * 1.4px)  calc(var(--rull, 0) * -0.17px  + var(--py, 0) * 1.4px);  }
 .scene .dugg   { translate: calc(var(--px, 0) * 0.3px)  calc(var(--rull, 0) * -0.02px  + var(--py, 0) * 0.3px);  }
 
 /* --- 3 · SIDESKIFTET ---------------------------------------
@@ -2412,10 +2400,52 @@ html, body { overflow-x: hidden; overscroll-behavior-x: none; }
 
 
 /* ============================================================
-   1 · STJERNENE
+   1 · FARGESPILLET
 
-   Eget motiv, ikke et lag alle motivene har: data-bak="stjerner"
-   bytter fotoet mot en himmel og slår på feltet.
+   Disen var tre tonevariasjoner av samme blåhvite. Her er to flekker
+   til, i en kjølig og en varm tone, lagt additivt oppå. De maler ikke
+   flaten — de legger til lys, slik sol gjennom glass gjør. Det er
+   derfor de leses som prisme og ikke som kulørte klatter.
+
+   Hver av dem driver og puster i samme bevegelse: ett sett
+   keyframes som gjør begge deler, over sytti og nitti sekunder.
+   Pusten er det som gjør at fargen spiller i stedet for å ligge.
+   ============================================================ */
+
+.skjerm            { --dis-4: rgba(104,214,232,.62); --dis-5: rgba(220,150,216,.54); }
+.skjerm[data-tema="klar"],
+.skjerm[data-tema="lys"]  { --dis-4: rgba(72,166,196,.34); --dis-5: rgba(196,138,198,.30); }
+.skjerm[data-tema="natt"] { --dis-4: rgba(88,206,230,.72); --dis-5: rgba(214,132,214,.62); }
+
+.scene .dis--4 { background: radial-gradient(circle, var(--dis-4), transparent 66%); }
+.scene .dis--5 { background: radial-gradient(circle, var(--dis-5), transparent 68%); }
+
+.scene .dis--4,
+.scene .dis--5 {
+  mix-blend-mode: plus-lighter;
+  filter: blur(58px);
+}
+
+@keyframes farge-a {
+  0%   { transform: translate(0,0)        scale(1);    opacity: .38 }
+  50%  { transform: translate(5%, -4%)    scale(1.10); opacity: .92 }
+  100% { transform: translate(0,0)        scale(1);    opacity: .38 }
+}
+@keyframes farge-b {
+  0%   { transform: translate(0,0)        scale(1.04); opacity: .84 }
+  50%  { transform: translate(-4%, 3.5%)  scale(1);    opacity: .32 }
+  100% { transform: translate(0,0)        scale(1.04); opacity: .84 }
+}
+.scene .farge-a { animation: farge-a 74s ease-in-out infinite; }
+.scene .farge-b { animation: farge-b 92s ease-in-out infinite; }
+
+
+/* ============================================================
+   2 · STJERNENE
+
+   Ikke et motiv, men et lag: de legger seg over hvilket som helst
+   bilde. Bak et travelt foto er de støy, bak et rolig er de dybde,
+   så de har sin egen bryter under «Bak glasset».
 
    Tre lag som siger oppover i ulik fart — det er farten som gir
    dybden, ikke størrelsen alene. Hvert lag er ett element med en
@@ -2427,23 +2457,14 @@ html, body { overflow-x: hidden; overscroll-behavior-x: none; }
    her også: en stjerne er et lys, ikke en piksel.
    ============================================================ */
 
-.skjerm[data-bak="stjerner"] .scene .foto {
-  background-image:
-    radial-gradient(120% 80% at 72% 8%,
-      color-mix(in srgb, var(--grunn-1) 70%, transparent), transparent 62%),
-    radial-gradient(130% 90% at 18% 96%,
-      color-mix(in srgb, var(--grunn-3) 62%, transparent), transparent 58%),
-    linear-gradient(168deg, var(--grunn-2), var(--grunn-1));
-  background-size: cover;
-  opacity: 1;
-  filter: none;
-}
-
 .scene .stjerner {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  opacity: .9;
+  /* Lavere enn en ren himmel ville tålt: her ligger det et foto
+     under, og det skal fortsatt være motivet. */
+  opacity: .55;
+  mix-blend-mode: plus-lighter;
   translate: calc(var(--px, 0) * 0.4px) calc(var(--py, 0) * 0.4px);
 }
 
@@ -2480,7 +2501,7 @@ html, body { overflow-x: hidden; overscroll-behavior-x: none; }
 /* I de lyse temaene er himmelen lys, og da skal stjernene nesten
    ikke være der. De blir et anstrøk, ikke et motiv. */
 .skjerm[data-tema="klar"] .scene .stjerner,
-.skjerm[data-tema="lys"]  .scene .stjerner { opacity: .28; }
+.skjerm[data-tema="lys"]  .scene .stjerner { opacity: .22; }
 
 
 /* --- Pause når fanen ligger i bakgrunnen ---------------------
@@ -2490,7 +2511,9 @@ html, body { overflow-x: hidden; overscroll-behavior-x: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .scene .stjernelag { animation: none; }
+  .scene .farge-a, .scene .farge-b { animation: none; opacity: .42; }
   .scene .stjerner,
   .scene .dis--1, .scene .dis--2, .scene .dis--3,
-  .scene .bue, .scene .boble, .scene .dugg { --px: 0; --py: 0; }
+  .scene .dis--4, .scene .dis--5,
+  .scene .bue, .scene .dugg { --px: 0; --py: 0; }
 }
