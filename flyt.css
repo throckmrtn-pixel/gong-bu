@@ -2740,3 +2740,45 @@ html.lett .stokkflis:active {
 .stokkflis-tall--varm { color: var(--blekk); }
 .stokkflis--av { opacity: .62; }
 .stokkflis--tom { border-style: dashed; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ============================================================
+   HURTIGLÆRING, SVAR HØYT OG TALE · flyt-kortstokk.js, flyt-tale.js
+   ============================================================ */
+.hurtig-begrep { font-family: "Space Grotesk", sans-serif; font-weight: 400; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin: 10px 0 0; color: var(--blekk); }
+.hurtig-setning { font-size: 19px; }
+.valgliste { display: flex; flex-direction: column; gap: var(--glipe, 10px); }
+.valgflis { min-height: 0; padding: 16px 18px; text-align: left; font: inherit; cursor: pointer; width: 100%; border: 1px solid var(--kant-linje); }
+.valgflis .stokkflis-navn { margin-top: 0; }
+.tale-rad { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.tale-rad .tale-knapp { align-self: flex-start; min-height: 40px; }
+.tale-knapp[aria-pressed="true"] { border-color: var(--kant-sterk); background: color-mix(in srgb, #d9534f 28%, var(--glass-tett)); }
+.tale-naa { font-style: italic; }
+.muntlig-klokke { margin: 0 0 10px; }
+
+/* ============================================================
+   PRESENTASJONEN · flyt-presentasjon.js
+   ============================================================ */
+.pres-tekst { margin: 12px 0 0; font-size: 16.5px; line-height: 1.6; color: var(--blekk); }
+.pres-forbokstav { font-family: "JetBrains Mono", monospace; font-size: 15px; letter-spacing: .04em; word-spacing: .3em; }
+.pres-stikk { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pres-stikk .emne { font-size: 13.5px; color: var(--blekk); }
+.pres-forrige { margin-bottom: 10px; }
+.pres-tall { margin-top: 16px; }
+.pres-klokke { font-family: "Space Grotesk", sans-serif; font-weight: 200; font-size: 64px; line-height: 1; letter-spacing: -.04em; margin: 4px 0 6px; color: var(--blekk); font-variant-numeric: tabular-nums; }
+.pres-klokke--over { color: #f0a07a; }
+.pres-hjelpvalg { margin-top: 14px; }
+.pres-hjelp { margin-top: 10px; }
+.pres-hjelplinje { margin: 2px 0; font-size: 13px; }
+.pres-opptak { min-height: 160px; }
+.pres-bitrad { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--kant-linje); font-size: 14px; color: var(--blekk-2); width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-bottom: 0; font-family: inherit; }
+.pres-bitrad:first-of-type { border-top: 0; }
+.pres-bitmerke { flex: none; width: 1.2em; font-family: "JetBrains Mono", monospace; color: var(--blekk); }
+.pres-bitrad--mangler .pres-bitmerke { color: #f0a07a; }
+.pres-bitrad--delvis .pres-bitmerke { color: #f2cf7a; }
+.pres-bitknapp { cursor: pointer; }
+.pres-bitknapp[aria-pressed="true"] { color: var(--blekk); }
+.pres-bitknapp[aria-pressed="true"] .pres-bitmerke { color: #f0a07a; }
+.pres-tall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--glipe, 10px); }
+.pres-tall > div { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--kant-linje); border-radius: var(--r-knapp); background: var(--glass-tynn); }
+.pres-tall b { font-family: "Space Grotesk", sans-serif; font-weight: 300; font-size: 24px; letter-spacing: -.03em; color: var(--blekk); font-variant-numeric: tabular-nums; }
+.pres-tall span { font-family: Inter, sans-serif; font-size: 9.5px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--blekk-3); }

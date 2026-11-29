@@ -75,8 +75,8 @@
     pluss:'<path d="M12 5v14M5 12h14"/>'
   };
   var FLISER = [
-    { navn: "Presentasjon", ikon: "mik",  under: "Fremfør side 10–12", href: null, kommer: "Kommer i morgen" },
-    { navn: "Spørsmål",     ikon: "kort", under: "Nyby · 64 spørsmål", stokk: "nyby" },
+    { navn: "Presentasjon", ikon: "mik",  under: "Lær og fremfør 10–12", side: "presentasjon.html" },
+    { navn: "Spørsmål",     ikon: "kort", under: "Svar · si høyt · begreper", stokk: "nyby", ogsaa: "nyby-begreper" },
     { navn: "Kapittel 3",   ikon: "bok",  under: "Struktur · 4 nivåer", stokk: null },
     { navn: "Ny gruppe",    ikon: "pluss", under: "Plass til neste", href: null, kommer: "Kommer i morgen", tom: true }
   ];
@@ -104,10 +104,10 @@
     g.setAttribute("aria-label", "Velg hva du vil øve på");
 
     FLISER.forEach(function (f) {
-      var lenke = f.href !== null || f.stokk !== undefined;
+      var lenke = !!f.side || f.stokk !== undefined;
       var a = document.createElement(lenke ? "a" : "div");
       a.className = "kort stokkflis" + (f.tom ? " stokkflis--tom" : "") + (lenke ? "" : " stokkflis--av");
-      if (lenke) a.href = "kortstokk.html?fag=" + fag + (f.stokk ? "&stokk=" + f.stokk : "");
+      if (lenke) a.href = f.side ? f.side + "?fag=" + fag : "kortstokk.html?fag=" + fag + (f.stokk ? "&stokk=" + f.stokk : "");
 
       var ik = document.createElement("span");
       ik.className = "stokkflis-ikon";
@@ -116,8 +116,15 @@
       var u = document.createElement("span"); u.className = "stokkflis-under"; u.textContent = f.under;
       var tl = document.createElement("span"); tl.className = "stokkflis-tall";
 
-      if (lenke) {
-        var kort = alle.filter(function (k) { return (k.stokk || null) === f.stokk; });
+      if (f.side) {
+        /* Presentasjonen: bitene har egne id-er i framdriften. */
+        var pres = window.GONGBU_PRESENTASJON;
+        var biter = pres && pres.fag === fag ? pres.biter.map(function (b) { return { id: fag + "/pres/bit-" + b.nr }; }) : [];
+        var tp = telle(biter, fram, naa);
+        tl.textContent = tp.forfalt ? tp.forfalt + " biter forfalt" : tp.mott + " / " + tp.alle + " biter";
+        if (tp.forfalt) tl.classList.add("stokkflis-tall--varm");
+      } else if (lenke) {
+        var kort = alle.filter(function (k) { var s = k.stokk || null; return s === f.stokk || (f.ogsaa && s === f.ogsaa); });
         var t = telle(kort, fram, naa);
         tl.textContent = t.forfalt ? t.forfalt + " forfalt" : t.mott + " / " + t.alle;
         if (t.forfalt) tl.classList.add("stokkflis-tall--varm");

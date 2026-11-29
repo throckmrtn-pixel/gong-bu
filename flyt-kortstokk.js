@@ -26,7 +26,8 @@
   var NIVAA = { 1: "Nivå 01", 2: "Nivå 02", 3: "Nivå 03", 4: "Eksamen" };
   var TITTEL = {
     begrep: "Gjenkjenning", praksis: "Kjenn igjen i praksis", par: "Hvem sa det",
-    skriv: "Forklar", sorter: "Sorter", feil: "Finn feilen", case: "Bruk teorien"
+    skriv: "Forklar", sorter: "Sorter", feil: "Finn feilen", case: "Bruk teorien",
+    hurtig: "Hurtig"
   };
 
   var el = {};
@@ -79,8 +80,12 @@
     var sett = alle.filter(function (k) { return fram[k.id] && fram[k.id].sett; });
     var forfalte = sett.filter(function (k) { return naa >= fram[k.id].neste; })
       .sort(function (a, b) { return fram[a.id].neste - fram[b.id].neste; });
-    var nye = alle.filter(function (k) { return !fram[k.id] || !fram[k.id].sett; })
-      .sort(function (a, b) {
+    var nye = alle.filter(function (k) { return !fram[k.id] || !fram[k.id].sett; });
+    /* Egne stokker (Nyby, begrepene) kommer i tilfeldig rekkefølge, så
+       du ikke lærer deg rekka i stedet for svarene. Kapitlene går i
+       bokas rekkefølge, nivå for nivå. */
+    if (filter.stokk) nye = bland(nye);
+    else nye = nye.sort(function (a, b) {
         return (a.kapittel - b.kapittel)
           || a.seksjon.localeCompare(b.seksjon, "nb", { numeric: true })
           || (a.nivaa - b.nivaa)
@@ -207,7 +212,34 @@
     return b;
   }
   function medClaude(k, felt, rom) {
-    return window.gongbuVurder.vis(k, felt.value.trim(), rom);
+    if (window.gongbuTale) window.gongbuTale.stopp();
+    return window.gongbuVurder.vis(k, felt.value.trim(), rom, { muntlig: filter.modus === "muntlig" });
+  }
+
+  /* Snakk inn svaret. Se flyt-tale.js. */
+  function taleRad(felt, s) {
+    if (!window.gongbuTale) return;
+    var rad = lag("div", "tale-rad");
+    s.append(rad);
+    window.gongbuTale.kobl(felt, rad);
+  }
+
+  /* Svar høyt: en klokke som går mens du svarer. Et godt muntlig svar
+     på et spørsmål fra sensor er 30–60 sekunder. */
+  var klokkeTid = null;
+  function klokke(s) {
+    clearInterval(klokkeTid);
+    var p = lag("p", "etikett muntlig-klokke");
+    var start = Date.now();
+    function tikk() {
+      var sek = Math.floor((Date.now() - start) / 1000);
+      p.textContent = "Tid " + Math.floor(sek / 60) + ":" + String(sek % 60).padStart(2, "0")
+        + (sek < 30 ? " · sikt på 30–60 s" : sek <= 60 ? " · bra lengde" : " · stram inn");
+    }
+    tikk();
+    klokkeTid = setInterval(function () { if (!p.isConnected) clearInterval(klokkeTid); else tikk(); }, 1000);
+    s.append(p);
+    return function () { clearInterval(klokkeTid); };
   }
 
   /* ------------------------------------------------ typene */
@@ -296,13 +328,19 @@
       var h2 = lag("h2", "sporsmaal"); h2.textContent = k.sporsmaal; top.append(h2);
       if (k.hjelp) { var hj = lag("p", "hjelp"); hj.textContent = k.hjelp; hj.style.marginTop = "8px"; top.append(hj); }
       var s = lag("div", "seksjon");
+      var muntlig = filter.modus === "muntlig";
       var felt = lag("textarea", "felt");
-      felt.rows = 5; felt.placeholder = "Skriv med dine egne ord …";
+      felt.rows = muntlig ? 6 : 5;
+      felt.placeholder = muntlig ? "Svar høyt. Det du sier, havner her …" : "Skriv med dine egne ord …";
       felt.setAttribute("aria-label", "Ditt svar");
+      var stoppKlokke = muntlig ? klokke(s) : null;
       s.append(felt);
+      taleRad(felt, s);
       rom.append(top, s);
 
       function apne(claude) {
+        if (stoppKlokke) stoppKlokke();
+        if (window.gongbuTale) window.gongbuTale.stopp();
         el.sokkel.innerHTML = "";
         felt.readOnly = true;
         var forslag = claude ? medClaude(k, felt, rom) : null;
@@ -394,6 +432,37 @@
       kort.append(p); top.append(kort); rom.append(top);
     },
 
+    /* Hurtiglæring: begrepet, si setningen høyt, snu kortet. */
+    hurtig: function (k, rom) {
+      var top = lag("div", "seksjon");
+      var kort = lag("div", "kort kort--tett hurtig-kort");
+      kort.append(lag("p", "etikett", k.etikett === "Tall" ? "Hva handler tallet om?" : "Si det i én setning"));
+      var b = lag("p", "hurtig-begrep"); b.textContent = k.begrep;
+      kort.append(b);
+      top.append(kort);
+      rom.append(top);
+      function snu() {
+        el.sokkel.innerHTML = "";
+        var f = lag("div", "seksjon");
+        var fk = lag("div", "kort fasit");
+        var p = lag("p", "sporsmaal hurtig-setning"); p.textContent = k.setning;
+        fk.append(p);
+        if (k.manus) {
+          var m = lag("p", "etikett"); m.textContent = "I manuset"; m.style.marginTop = "16px";
+          var mt = lag("p", "brod"); mt.textContent = k.manus; mt.style.marginTop = "6px";
+          fk.append(m, mt);
+        }
+        fk.append(kildeLinje(k));
+        f.append(fk);
+        rom.append(f, vurdering(k));
+        f.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      var vis = knapp("Snu kortet", "pille--stor pille--lys");
+      var vet = knapp("JEG VET IKKE", "pille--stille");
+      vis.onclick = snu; vet.onclick = snu;
+      el.sokkel.append(vis, vet);
+    },
+
     case: function (k, rom) {
       var top = lag("div", "seksjon");
       var kort = lag("div", "kort kort--tett");
@@ -406,6 +475,7 @@
       felt.rows = 6; felt.placeholder = "Påstand → teori → eksempel fra casen …";
       felt.setAttribute("aria-label", "Ditt svar");
       s.append(felt);
+      taleRad(felt, s);
       rom.append(top, s);
 
       function apne(claude) {
@@ -506,6 +576,47 @@
     }
   }
 
+  /* ------------------------------------------------ valget
+     Spørsmål-flisa på hjem sender hit uten modus. Da velger du:
+     skrive svar, svare høyt, eller hurtiglæring av begrepene. */
+  async function visValg() {
+    el.nivaa.textContent = "Spørsmål";
+    el.merke.textContent = "Nyby";
+    el.indeks.textContent = "";
+    el.innhold.innerHTML = "";
+    el.sokkel.innerHTML = "";
+    await window.gongbu.klar();
+    var fram = await window.gongbu.allFramdrift();
+    var naa = Date.now();
+    function tall(stokk) {
+      var a = (window.GONGBU_KORTSTOKK || []).filter(function (k) { return k.fag === filter.fag && k.stokk === stokk; });
+      var forf = 0, mott = 0;
+      a.forEach(function (k) { var f = fram[k.id]; if (f && f.sett) { mott++; if (naa >= f.neste) forf++; } });
+      return forf ? forf + " forfalt" : mott + " / " + a.length;
+    }
+    var VALG = [
+      { navn: "Spørsmål", under: "Les, skriv svaret, få vurdering", tall: tall("nyby"), href: "&stokk=nyby&modus=skriv" },
+      { navn: "Svar høyt", under: "Snakk inn svaret, som foran sensor", tall: tall("nyby"), href: "&stokk=nyby&modus=muntlig" },
+      { navn: "Hurtiglæring", under: "Begreper og tall i én setning", tall: tall("nyby-begreper"), href: "&stokk=nyby-begreper" }
+    ];
+    var s = lag("div", "seksjon");
+    var h = lag("p", "sporsmaal"); h.textContent = "Hvordan vil du øve?";
+    var st = lag("div", "stabel valgliste"); st.style.marginTop = "16px";
+    VALG.forEach(function (v) {
+      var a = lag("a", "kort stokkflis valgflis");
+      a.href = "kortstokk.html?fag=" + filter.fag + v.href;
+      var n = lag("span", "stokkflis-navn"); n.textContent = v.navn;
+      var u = lag("span", "stokkflis-under"); u.textContent = v.under;
+      var t = lag("span", "stokkflis-tall"); t.textContent = v.tall;
+      a.append(n, u, t);
+      st.append(a);
+    });
+    var hj = lag("p", "hjelp"); hj.style.marginTop = "16px";
+    hj.textContent = "Spørsmålene kommer i tilfeldig rekkefølge. Forfalte kommer først.";
+    s.append(h, st, hj);
+    el.innhold.append(s);
+  }
+
   /* ------------------------------------------------ start */
 
   async function opp() {
@@ -522,7 +633,9 @@
     filter.nivaa = q.get("nivaa") ? parseInt(q.get("nivaa"), 10) : null;
     filter.seksjon = q.get("seksjon") || null;
     filter.stokk = q.get("stokk") || null;
-
+    filter.modus = q.get("modus") || null;
+    if (filter.stokk === "nyby" && !filter.modus) return visValg();
+    if (filter.modus === "muntlig") document.title = "Svar høyt · gong-bu";
     await window.gongbu.klar();
     startOkt(false);
   }

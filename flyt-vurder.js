@@ -39,16 +39,19 @@
     return (d.textContent || "").trim();
   }
 
-  function lagSporsmaal(k, svar) {
+  function lagSporsmaal(k, svar, ekstra) {
     var deler = [
       "Du vurderer et eksamenssvar i INEC1821 Organisasjon og ledelse (UiO).",
       "Pensum: Jacobsen & Thorsvik, «Hvordan organisasjoner fungerer», 6. utg. (2025).",
       "Studenten heter Ida. Hun øver til en gruppepresentasjon om Nyby med Tynset kommune som case, og til spørsmål fra sensor etterpå.",
       "Vær ærlig og konkret, men kort. Skriv på norsk bokmål, i korte setninger som er lette å si høyt.",
       "Vurder mot fasiten og pensum. Ikke trekk for formuleringer, bare for innhold. Har hun med noe riktig som ikke står i fasiten, er det bra.",
-      "",
-      "SPØRSMÅL: " + (k.sporsmaal || "")
+      ""
     ];
+    if (ekstra && ekstra.muntlig) deler.splice(5, 0,
+      "Svaret er sagt høyt og gjort om til tekst. Ikke trekk for stavefeil, manglende tegnsetting eller småord som «eh». Vurder om hun ville klart seg muntlig foran sensor.");
+    if (k.instruks) deler.push(k.instruks);
+    deler.push("SPØRSMÅL: " + (k.sporsmaal || ""));
     if (k.casetekst) deler.push("CASE: " + k.casetekst);
     deler.push("FASIT: " + ren(k.fasit));
     if (k.sjekk && k.sjekk.length) deler.push("SJEKKLISTE: " + k.sjekk.join(" · "));
@@ -115,7 +118,7 @@
 
   /* rom: der kortet legges. Returnerer et løfte om forslaget
      ("satt" | "delvis" | "bomma" | null). */
-  async function vis(k, svar, rom) {
+  async function vis(k, svar, rom, ekstra) {
     var seksjon = document.createElement("div");
     seksjon.className = "seksjon inne";
     var kort = document.createElement("div");
@@ -142,7 +145,7 @@
 
     var forslag = null;
     try {
-      var r = await s(lagSporsmaal(k, svar), {
+      var r = await s(lagSporsmaal(k, svar, ekstra), {
         cache: false,
         onText: function (o) { forslag = tegn(boks, o.text || ""); }
       });
