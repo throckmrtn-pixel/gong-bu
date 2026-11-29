@@ -2589,3 +2589,95 @@ html, body { overflow-x: hidden; overscroll-behavior-x: none; }
   .scene .dis--4, .scene .dis--5,
   .scene .bue, .scene .dugg { --px: 0; --py: 0; }
 }
+
+/* ============================================================
+   ROLIG MODUS · html.lett
+
+   Settes av flyt-utseende.js på telefon (berøringsskjerm). Den fulle
+   utgaven har 23 glassflater med uskarphet på 14–44 px over en scene
+   som driver hele tiden. Hver gang noe beveger seg bak et glass, må
+   glasset regnes ut på nytt — og menyen og toppbaren ligger fast over
+   innhold som ruller. Det var det som hang.
+
+   Her:
+     · scenen står stille (bildet og fargene blir, bevegelsen går)
+     · menyen og toppbaren er tettere glass med lett uskarphet
+     · alt annet glass får kortere uskarphet
+     · ingen glød med filter under menyen
+     · ingen sideovergang som tar bilde av hele skjermen
+   ============================================================ */
+
+html.lett .scene,
+html.lett .scene *,
+html.lett .scene *::before,
+html.lett .scene *::after {
+  animation: none !important;
+  will-change: auto !important;
+}
+html.lett .scene .dis,
+html.lett .scene .bue,
+html.lett .scene .dugg,
+html.lett .scene .farge-a,
+html.lett .scene .farge-b,
+html.lett .scene [class*="farge"],
+html.lett .scene .stjernelag { translate: none !important; }
+
+/* Lysstriben som sveiper over kortene: av. */
+html.lett .kort::before,
+html.lett .sveve::before { animation: none; }
+
+/* Menyen og toppbaren: tettere flate, kort uskarphet. */
+html.lett .tab,
+html.lett .toppbar {
+  background: var(--glass-tett);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html.lett .tab::before { filter: none; opacity: .4; }
+html.lett .tab a[aria-current="page"]::after { filter: none; opacity: .5; }
+html.lett .tab a { transition: color .15s, background .15s; }
+html.lett .tab a svg { transition: none; }
+
+/* Resten av glasset: samme utseende, mye billigere uskarphet. */
+html.lett .kort,
+html.lett .fagflis,
+html.lett .hovedpanel,
+html.lett .ark,
+html.lett .nedtrekk-knapp,
+html.lett .nedtrekk-liste,
+html.lett .sveve,
+html.lett .felt,
+html.lett .kodeblokk,
+html.lett .pille,
+html.lett .rund,
+html.lett .flisknapp,
+html.lett .valg button,
+html.lett .nivaa,
+html.lett .landing .tallpar > div {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+html.lett .kort--strek,
+html.lett .fagflis--ny,
+html.lett .pille--stille,
+html.lett .pille--lys,
+html.lett .rund--kontur {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Sideovergangen tar et bilde av hele skjermen, scenen med. På
+   telefon gjør det at trykket i menyen kjennes tregt. */
+@media (hover: none) and (pointer: coarse) {
+  @view-transition { navigation: none; }
+}
+
+/* ============================================================
+   VURDER MED CLAUDE · flyt-vurder.js
+   ============================================================ */
+.ai-kort .ai-svar { white-space: pre-wrap; }
+.ai-kort .ai-si { font-size: 1.04em; color: var(--blekk); }
+.hjelp.feilmelding { margin-top: 8px; color: var(--blekk); }
+.vurdering .pille.foreslaatt {
+  box-shadow: 0 0 0 1.5px var(--blekk), 0 0 18px -4px var(--glod);
+}

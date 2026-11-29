@@ -104,7 +104,7 @@
   function dybde() {
     var skjerm = document.querySelector('.skjerm');
     var rull = document.querySelector('.rull');
-    if (!skjerm || !rull || rolig) return;
+    if (!skjerm || !rull || rolig || window.gongbuLett) return;
 
     var venter = false;
     rull.addEventListener('scroll', function () {
@@ -150,7 +150,7 @@
   /* ---------- 5 · ring av lys der du trykker ---------- */
   function ringPaaTrykk(e) {
     var maal = e.target.closest('.pille, .svar, .valg button, .felle, .flisknapp, .tab a');
-    if (!maal || rolig) return;
+    if (!maal || rolig || window.gongbuLett) return;
     var r = maal.getBoundingClientRect();
     var d = Math.max(r.width, r.height) * 2;
     var ring = document.createElement('span');
@@ -163,7 +163,26 @@
     setTimeout(function () { ring.remove(); }, 650);
   }
 
+  /* ---------- 6 · hent fanesidene på forhånd ----------
+     Når siden er ferdig, ber vi nettleseren hente de andre sidene i
+     menyen i bakgrunnen. Da åpnes de med en gang du trykker. */
+  function forhaandshent() {
+    var sett = {};
+    var lenker = document.querySelectorAll('.tab a[href]');
+    for (var i = 0; i < lenker.length; i++) {
+      var href = lenker[i].getAttribute('href');
+      if (!href || sett[href] || lenker[i].getAttribute('aria-current') === 'page') continue;
+      sett[href] = true;
+      var l = document.createElement('link');
+      l.rel = 'prefetch';
+      l.href = href;
+      document.head.appendChild(l);
+    }
+  }
+
   function start() {
+    var vent = window.requestIdleCallback || function (f) { setTimeout(f, 600); };
+    vent(forhaandshent);
     tell();
     inngang();
     dybde();

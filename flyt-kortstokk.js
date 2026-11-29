@@ -184,6 +184,32 @@
     return vt;
   }
 
+  /* ------------------------------------------------ Claude
+     «Vurder med Claude» på kort der du skriver selv. Se flyt-vurder.js.
+     Uten svar i feltet sier knappen fra i stedet for å sende. */
+  function kanVurdere() {
+    return !!(window.gongbuVurder && window.gongbuVurder.finnes());
+  }
+  function claudeKnapp(felt, gjor) {
+    var b = knapp("Vurder med Claude", "pille--stor pille--lys");
+    var varsel = lag("p", "hjelp feilmelding");
+    varsel.setAttribute("role", "alert");
+    b.onclick = function () {
+      if (!felt.value.trim()) {
+        varsel.textContent = "Skriv et svar først, så kan Claude vurdere det.";
+        if (!varsel.isConnected) felt.after(varsel);
+        felt.focus();
+        return;
+      }
+      gjor();
+    };
+    felt.addEventListener("input", function () { if (varsel.isConnected) varsel.remove(); });
+    return b;
+  }
+  function medClaude(k, felt, rom) {
+    return window.gongbuVurder.vis(k, felt.value.trim(), rom);
+  }
+
   /* ------------------------------------------------ typene */
 
   function flervalg(k, rom) {
@@ -276,16 +302,21 @@
       s.append(felt);
       rom.append(top, s);
 
-      function apne() {
+      function apne(claude) {
         el.sokkel.innerHTML = "";
         felt.readOnly = true;
+        var forslag = claude ? medClaude(k, felt, rom) : null;
         var f = lag("div", "seksjon"); f.append(fasitKort(k, k.fasit));
-        rom.append(f, vurdering(k));
-        f.scrollIntoView({ behavior: "smooth", block: "start" });
+        var vt = vurdering(k);
+        rom.append(f, vt);
+        if (forslag) forslag.then(function (d) { window.gongbuVurder.marker(vt, d); });
+        (claude ? rom.querySelector(".ai-kort") : f).scrollIntoView({ behavior: "smooth", block: "start" });
       }
-      var vis = knapp("Vis fasit", "pille--stor pille--lys");
+      var vis = knapp("Vis fasit", kanVurdere() ? "pille--stille" : "pille--stor pille--lys");
       var vet = knapp("JEG VET IKKE, VIS MEG DET", "pille--stille");
-      vis.onclick = apne; vet.onclick = apne;
+      vis.onclick = function () { apne(false); };
+      vet.onclick = function () { apne(false); };
+      if (kanVurdere()) el.sokkel.append(claudeKnapp(felt, function () { apne(true); }));
       el.sokkel.append(vis, vet);
     },
 
@@ -377,10 +408,10 @@
       s.append(felt);
       rom.append(top, s);
 
-      var vis = knapp("Vurder svaret", "pille--stor pille--lys");
-      vis.onclick = function () {
+      function apne(claude) {
         el.sokkel.innerHTML = "";
         felt.readOnly = true;
+        var forslag = claude ? medClaude(k, felt, rom) : null;
         var sj = lag("div", "seksjon");
         var sk = lag("div", "kort");
         sk.append(lag("p", "etikett", "Sjekkliste"));
@@ -392,9 +423,14 @@
         });
         sk.append(ul); sj.append(sk);
         var f = lag("div", "seksjon"); f.append(fasitKort(k, k.fasit));
-        rom.append(sj, f, vurdering(k));
-        sj.scrollIntoView({ behavior: "smooth", block: "start" });
-      };
+        var vt = vurdering(k);
+        rom.append(sj, f, vt);
+        if (forslag) forslag.then(function (d) { window.gongbuVurder.marker(vt, d); });
+        (claude ? rom.querySelector(".ai-kort") : sj).scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      var vis = knapp(kanVurdere() ? "Sjekk selv" : "Vurder svaret", kanVurdere() ? "pille--stille" : "pille--stor pille--lys");
+      vis.onclick = function () { apne(false); };
+      if (kanVurdere()) el.sokkel.append(claudeKnapp(felt, function () { apne(true); }));
       el.sokkel.append(vis);
     }
   };

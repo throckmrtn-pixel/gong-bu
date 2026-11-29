@@ -222,10 +222,11 @@
 
   function lytt() {
     if (rolig()) return;
+    document.addEventListener('visibilitychange', synlighet);
+    if (window.gongbuLett) return;   /* rolig modus: ingen parallakse */
     document.addEventListener('pointermove', sikt, { passive: true });
     document.addEventListener('pointerdown', sikt, { passive: true });
     document.addEventListener('pointerleave', slipp, { passive: true });
-    document.addEventListener('visibilitychange', synlighet);
   }
 
   /* Eksponert så sider som bygger scener etter innlasting — galleriet

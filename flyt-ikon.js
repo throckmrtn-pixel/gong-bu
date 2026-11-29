@@ -242,7 +242,7 @@
   var ROM     = 80;
 
   function lyttRulling() {
-    if (rolig()) return;
+    if (rolig() || window.gongbuLett) return;
     var bar = document.querySelector('.tab');
     if (!bar) return;
 

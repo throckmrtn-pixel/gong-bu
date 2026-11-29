@@ -16,6 +16,20 @@
    ser etter for å la være å overstyre.
    ============================================================ */
 
+/* ---------------------------------------------------- rolig modus
+   På telefon står bakgrunnen stille og glasset blir lettere. Uskarphet
+   bak et glass som ligger over noe som beveger seg, må tegnes på nytt
+   i hvert bilde, og det var det som fikk menyen til å henge.
+   Sett localStorage 'gongbu:fin' = '1' for å få den fulle utgaven
+   tilbake på telefonen. Stilarket leser html.lett. */
+(function () {
+  var fin = false;
+  try { fin = localStorage.getItem('gongbu:fin') === '1'; } catch (e) {}
+  var touch = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  window.gongbuLett = touch && !fin;
+  if (window.gongbuLett) document.documentElement.classList.add('lett');
+})();
+
 (function () {
   "use strict";
 
