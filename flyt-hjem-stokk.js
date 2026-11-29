@@ -66,7 +66,7 @@
   /* ------------------------------------------------ tallene */
 
   async function fyll(fag, info) {
-    var kort = (window.GONGBU_KORTSTOKK || []).filter(function (k) { return k.fag === fag; });
+    var kort = (window.GONGBU_KORTSTOKK || []).filter(function (k) { return k.fag === fag && !k.stokk; });
     if (!kort.length || !window.gongbu) return;
     await window.gongbu.klar();
     var fram = await window.gongbu.allFramdrift();

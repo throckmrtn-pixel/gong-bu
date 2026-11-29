@@ -81,7 +81,13 @@ kortstokk (i dag bare INEC1821). Flisene blir Nivå 1–3 og Case.
 kortstokk.html?fag=inec1821             blandet økt, inntil 12 kort
 kortstokk.html?fag=inec1821&nivaa=2     bare forklaringskort
 kortstokk.html?fag=inec1821&seksjon=3.4 bare ett delkapittel
+kortstokk.html?fag=inec1821&stokk=nyby  Nyby-presentasjonen, 64 spørsmål
 ```
+
+En fil kan også være en egen stokk, som `kort/inec1821-nyby.js`. Kortene
+har da `stokk: "nyby"`, vises bare med `?stokk=nyby`, og holdes utenfor
+tallene på hjem. Kartet viser dem i en egen boks under kapitlene, med én
+brikke per gruppe. `etikett` og `merke` styrer teksten øverst på kortet.
 
 Sju korttyper: `begrep`, `praksis`, `par`, `skriv`, `sorter`, `feil`,
 `case`. Formatet står øverst i kapittelfila.

@@ -60,6 +60,9 @@
   function stokken() {
     return (window.GONGBU_KORTSTOKK || []).filter(function (k) {
       if (k.fag !== filter.fag) return false;
+      /* Egne stokker (f.eks. Nyby-presentasjonen) vises bare når de
+         er bedt om med ?stokk=, og blandes aldri inn i kapitlene. */
+      if ((k.stokk || null) !== filter.stokk) return false;
       if (filter.nivaa && k.nivaa !== filter.nivaa) return false;
       if (filter.seksjon && k.seksjon !== filter.seksjon) return false;
       return true;
@@ -408,12 +411,13 @@
     el.innhold.innerHTML = "";
     el.sokkel.innerHTML = "";
     oppdaterTopp();
-    el.nivaa.innerHTML = NIVAA[k.nivaa] + ' · <span class="typeord"></span>';
+    el.nivaa.innerHTML = (k.etikett || NIVAA[k.nivaa]) + ' · <span class="typeord"></span>';
     el.nivaa.querySelector(".typeord").textContent = k.tittel || TITTEL[k.type];
     /* Plass til ett ord her oppe. Ukontrollert står i full tekst ved
        kilden, der du faktisk sjekker kortet; her er det bare en prikk. */
-    el.merke.innerHTML = (k.sjekket ? "" : '<span class="merke-ukontrollert" aria-hidden="true">● </span>') + k.seksjon;
-    el.merke.setAttribute("aria-label", "Kapittel " + k.seksjon + (k.sjekket ? "" : ", ukontrollert"));
+    var merke = k.merke || k.seksjon;
+    el.merke.innerHTML = (k.sjekket ? "" : '<span class="merke-ukontrollert" aria-hidden="true">● </span>') + merke;
+    el.merke.setAttribute("aria-label", (/^\d/.test(merke) ? "Kapittel " : "") + merke + (k.sjekket ? "" : ", ukontrollert"));
     TEGN[k.type](k, el.innhold);
     el.innhold.scrollTop = 0;
   }
@@ -481,6 +485,7 @@
     filter.fag = q.get("fag") || ($("#skjerm") && $("#skjerm").dataset.fag) || "inec1821";
     filter.nivaa = q.get("nivaa") ? parseInt(q.get("nivaa"), 10) : null;
     filter.seksjon = q.get("seksjon") || null;
+    filter.stokk = q.get("stokk") || null;
 
     await window.gongbu.klar();
     startOkt(false);

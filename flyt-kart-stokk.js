@@ -33,7 +33,8 @@
   }
 
   async function fyll(fag, info) {
-    var kort = (window.GONGBU_KORTSTOKK || []).filter(function (k) { return k.fag === fag; });
+    var alleKort = (window.GONGBU_KORTSTOKK || []).filter(function (k) { return k.fag === fag; });
+    var kort = alleKort.filter(function (k) { return !k.stokk; });
     if (!kort.length || !window.gongbu) return;
     await window.gongbu.klar();
     var fram = await window.gongbu.allFramdrift();
@@ -79,6 +80,37 @@
         a.href = "kortstokk.html?fag=" + fag + "&seksjon=" + d + "&nivaa=" + n[0];
         a.style.textDecoration = "none";
         a.append(lag("i"), document.createTextNode(n[1] + " " + s + "/" + paa.length));
+        b.append(a);
+      });
+      boks.append(m, b);
+      stabel.insertBefore(boks, bunn);
+    });
+
+    /* Egne stokker (Nyby-presentasjonen) får én boks under kapitlene,
+       med én brikke per gruppe. Tittelen øver på hele stokken. */
+    var stokker = {};
+    alleKort.forEach(function (k) { if (k.stokk) (stokker[k.stokk] = stokker[k.stokk] || []).push(k); });
+    Object.keys(stokker).forEach(function (navn) {
+      var sk = stokker[navn];
+      var sitterS = sk.filter(function (k) { return tilstand(k) === "sitter"; }).length;
+      var boks = lag("div", "kort");
+      var m = lag("p", "mikro");
+      var tittel = lag("a", "navn", navn === "nyby" ? "Nyby-presentasjonen · spørsmål" : navn);
+      tittel.href = "kortstokk.html?fag=" + fag + "&stokk=" + navn;
+      tittel.style.color = "inherit";
+      m.append(lag("span", "nr", "P"), tittel, lag("span", "leder"), lag("span", "verdi", sitterS + " / " + sk.length));
+      var b = lag("div", "brikker");
+      var grupper = [];
+      sk.forEach(function (k) { if (grupper.indexOf(k.seksjon) < 0) grupper.push(k.seksjon); });
+      grupper.forEach(function (g) {
+        var paa = sk.filter(function (k) { return k.seksjon === g; });
+        var st = paa.map(tilstand);
+        var s = st.filter(function (x) { return x === "sitter"; }).length;
+        var klasse = s === paa.length ? "sitter" : st.every(function (x) { return x === "urort"; }) ? "urort" : "paavei";
+        var a = lag("a", "brikke brikke--" + klasse);
+        a.href = "kortstokk.html?fag=" + fag + "&stokk=" + navn + "&seksjon=" + g;
+        a.style.textDecoration = "none";
+        a.append(lag("i"), document.createTextNode((paa[0].gruppe || g) + " " + s + "/" + paa.length));
         b.append(a);
       });
       boks.append(m, b);
