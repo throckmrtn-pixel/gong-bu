@@ -2681,3 +2681,62 @@ html.lett .rund--kontur {
 .vurdering .pille.foreslaatt {
   box-shadow: 0 0 0 1.5px var(--blekk), 0 0 18px -4px var(--glod);
 }
+
+/* ============================================================
+   TRYKK PÅ TELEFON · html.lett
+   Knappene skal svare i det fingeren treffer:
+     · touch-action: manipulation tar bort ventetiden for dobbelttrykk
+     · ingen grå blink fra nettleseren
+     · trykket vises som en mørkere flate, ikke som bevegelse — en
+       glassflate som flytter seg, må tegne uskarpheten på nytt
+   ============================================================ */
+html.lett { -webkit-tap-highlight-color: transparent; }
+html.lett a,
+html.lett button,
+html.lett label,
+html.lett textarea,
+html.lett .pille,
+html.lett .flisknapp,
+html.lett .svar { touch-action: manipulation; }
+html.lett .pille,
+html.lett .flisknapp,
+html.lett .rund,
+html.lett .svar,
+html.lett .stokkflis { transition: background-color .08s, border-color .08s, opacity .08s; }
+html.lett .pille:active,
+html.lett .flisknapp:active,
+html.lett .rund:active,
+html.lett .stokkflis:active {
+  transform: none;
+  scale: 1;
+  background: var(--glass-tett);
+  border-color: var(--kant-sterk);
+}
+
+/* ============================================================
+   STOKKFLISENE · flyt-hjem-stokk.js
+   Fire fliser der kapittel 3-kortet sto på INEC-hjem.
+   ============================================================ */
+.stokkfliser {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--glipe, 10px);
+}
+.stokkflis {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 132px;
+  padding: 16px 16px 14px;
+  color: var(--blekk);
+  text-decoration: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stokkflis-ikon { color: var(--blekk); opacity: .9; margin-bottom: auto; }
+.stokkflis-navn { font-family: "Space Grotesk", sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -.01em; margin-top: 14px; }
+.stokkflis-under { font-family: Inter, sans-serif; font-size: 12px; color: var(--blekk-2); }
+.stokkflis-tall { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .06em; color: var(--blekk-3); margin-top: 6px; }
+.stokkflis-tall--varm { color: var(--blekk); }
+.stokkflis--av { opacity: .62; }
+.stokkflis--tom { border-style: dashed; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }

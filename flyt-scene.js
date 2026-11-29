@@ -124,9 +124,11 @@
     var alle = document.querySelectorAll('.scene');
     for (var i = 0; i < alle.length; i++) {
       var hus = alle[i];
-      if (hus.childElementCount) continue;
+      /* Fotolaget kan stå der fra før: siden legger det inn mens den
+         leses, så bildet er der fra første bilde. Resten bygges her. */
+      if (hus.querySelector('.dis')) continue;
       var f = FORM[hus.dataset.form === 'bred' ? 'bred' : 'smal'];
-      var ut = '<div class="foto"></div><div class="vask"></div>';
+      var ut = hus.querySelector('.foto') ? '' : '<div class="foto"></div><div class="vask"></div>';
 
       /* Stjernefeltet bygges bare for sitt eget motiv. Skjermen eier
          valget, så vi leser det av forelderen. */
@@ -156,7 +158,7 @@
           + '<div class="skrim"></div>'
           + '<div class="korn"></div>';
 
-      hus.innerHTML = ut;
+      hus.insertAdjacentHTML('beforeend', ut);
     }
   }
 

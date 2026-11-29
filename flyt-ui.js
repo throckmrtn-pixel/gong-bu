@@ -19,6 +19,14 @@
   "use strict";
 
   var rolig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Rolig modus (telefon): ingen opptelling og ingen inngang. Blokkene
+     står der når siden åpnes, i stedet for å gli inn etter trykket. */
+  if (window.gongbuLett) rolig = true;
+
+  /* iOS viser ikke :active på en knapp uten at dokumentet lytter på
+     touchstart. Uten den kjennes et trykk som ingenting før siden
+     bytter. */
+  document.addEventListener('touchstart', function () {}, { passive: true });
 
   /* ---------- 1 · tall som teller seg opp ---------- */
   function tell() {

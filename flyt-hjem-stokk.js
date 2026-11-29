@@ -63,6 +63,74 @@
     if (ov) ov.setAttribute("href", base);
   }
 
+  /* ------------------------------------------------ de fire flisene
+     Kortet der det sto «Kapittel 3 · Organisasjonsstruktur» byttes ut
+     med fire fliser: Presentasjon, Spørsmål, Kapittel 3 og plass til
+     neste gruppe. Hver flis viser møtt / i alt og hvor mange som er
+     forfalt. Fliser uten lenke er ikke bygd ennå. */
+  var IKON = {
+    mik:  '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/>',
+    kort: '<rect x="3" y="8" width="13" height="13" rx="2"/><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/>',
+    bok:  '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5a2.5 2.5 0 0 0 0 5H19"/>',
+    pluss:'<path d="M12 5v14M5 12h14"/>'
+  };
+  var FLISER = [
+    { navn: "Presentasjon", ikon: "mik",  under: "Fremfør side 10–12", href: null, kommer: "Kommer i morgen" },
+    { navn: "Spørsmål",     ikon: "kort", under: "Nyby · 64 spørsmål", stokk: "nyby" },
+    { navn: "Kapittel 3",   ikon: "bok",  under: "Struktur · 4 nivåer", stokk: null },
+    { navn: "Ny gruppe",    ikon: "pluss", under: "Plass til neste", href: null, kommer: "Kommer i morgen", tom: true }
+  ];
+
+  function telle(alle, fram, naa) {
+    var t = { alle: alle.length, mott: 0, forfalt: 0 };
+    alle.forEach(function (k) {
+      var f = fram[k.id];
+      if (f && f.sett) { t.mott++; if (naa >= f.neste) t.forfalt++; }
+    });
+    return t;
+  }
+
+  function fliser(fag, fram) {
+    var plan = $(".plan");
+    var gammel = plan && plan.closest(".seksjon");
+    if (!gammel) return;
+    var naa = Date.now();
+    var alle = (window.GONGBU_KORTSTOKK || []).filter(function (k) { return k.fag === fag; });
+
+    var s = document.createElement("div");
+    s.className = "seksjon inne";
+    var g = document.createElement("nav");
+    g.className = "stokkfliser";
+    g.setAttribute("aria-label", "Velg hva du vil øve på");
+
+    FLISER.forEach(function (f) {
+      var lenke = f.href !== null || f.stokk !== undefined;
+      var a = document.createElement(lenke ? "a" : "div");
+      a.className = "kort stokkflis" + (f.tom ? " stokkflis--tom" : "") + (lenke ? "" : " stokkflis--av");
+      if (lenke) a.href = "kortstokk.html?fag=" + fag + (f.stokk ? "&stokk=" + f.stokk : "");
+
+      var ik = document.createElement("span");
+      ik.className = "stokkflis-ikon";
+      ik.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IKON[f.ikon] + "</svg>";
+      var n = document.createElement("span"); n.className = "stokkflis-navn"; n.textContent = f.navn;
+      var u = document.createElement("span"); u.className = "stokkflis-under"; u.textContent = f.under;
+      var tl = document.createElement("span"); tl.className = "stokkflis-tall";
+
+      if (lenke) {
+        var kort = alle.filter(function (k) { return (k.stokk || null) === f.stokk; });
+        var t = telle(kort, fram, naa);
+        tl.textContent = t.forfalt ? t.forfalt + " forfalt" : t.mott + " / " + t.alle;
+        if (t.forfalt) tl.classList.add("stokkflis-tall--varm");
+      } else {
+        tl.textContent = f.kommer;
+      }
+      a.append(ik, n, u, tl);
+      g.append(a);
+    });
+    s.append(g);
+    gammel.replaceWith(s);
+  }
+
   /* ------------------------------------------------ tallene */
 
   async function fyll(fag, info) {
@@ -144,6 +212,8 @@
       }
     }
 
+    /* Kapittel 3-kortet blir fire fliser. */
+    fliser(fag, fram);
     /* Beredskap: andelen som sitter (trinn 3 og oppover, som i oversikten). */
     var ring = $(".ringlite");
     if (ring) {

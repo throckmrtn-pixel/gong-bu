@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>html,body{background:#080D16}</style>
 <link rel="stylesheet" href="flyt.css">
 </head>
 <body>
@@ -24,6 +25,26 @@
 
   <!-- Scenen bygges av flyt-scene.js. -->
   <div class="scene"></div>
+  <script>
+  /* Før første bilde: tema, motiv og fotolaget settes her, mens siden
+     leses, og ikke etter at skriptene nederst har lastet. Ellers vises
+     skjermen først i stål og uten bilde, og bytter så — det blinker. */
+  (function () {
+    var s = document.currentScript.parentNode;
+    function les(n) { try { return localStorage.getItem('gongbu:' + n); } catch (e) { return null; } }
+    var t = les('tema');
+    if (!t || t === 'auto') {
+      if (s.hasAttribute('data-tema-auto')) {
+        var h = new Date().getHours();
+        s.dataset.tema = h >= 7 && h < 15 ? 'klar' : h >= 15 && h < 20 ? 'staal' : 'natt';
+      }
+    } else { s.dataset.temaLaast = ''; s.dataset.tema = t; }
+    var b = les('bak'); if (b) s.dataset.bak = b;
+    var st = les('stjerner'); if (st) s.dataset.stjerner = st;
+    var sc = s.querySelector('.scene');
+    if (sc && !sc.childElementCount) sc.innerHTML = '<div class="foto"></div><div class="vask"></div>';
+  })();
+  </script>
 
   <!-- Telefonens egen statuslinje. Hører til enheten, ikke til appen. -->
   <div class="statuslinje" aria-hidden="true">
