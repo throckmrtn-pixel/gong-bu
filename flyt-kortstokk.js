@@ -27,7 +27,7 @@
   var TITTEL = {
     begrep: "Gjenkjenning", praksis: "Kjenn igjen i praksis", par: "Hvem sa det",
     skriv: "Forklar", sorter: "Sorter", feil: "Finn feilen", case: "Bruk teorien",
-    hurtig: "Hurtig"
+    hurtig: "Hurtig", eksamen: "Eksamen"
   };
 
   var el = {};
@@ -227,14 +227,17 @@
   /* Svar høyt: en klokke som går mens du svarer. Et godt muntlig svar
      på et spørsmål fra sensor er 30–60 sekunder. */
   var klokkeTid = null;
-  function klokke(s) {
+  function klokke(s, lang) {
     clearInterval(klokkeTid);
     var p = lag("p", "etikett muntlig-klokke");
     var start = Date.now();
+    /* Eksamensspørsmål: 1–2 minutter. Spørsmål fra sensor: 30–60 s. */
+    var fra = lang ? 60 : 30, til = lang ? 120 : 60;
+    var maal = lang ? "1–2 min" : "30–60 s";
     function tikk() {
       var sek = Math.floor((Date.now() - start) / 1000);
       p.textContent = "Tid " + Math.floor(sek / 60) + ":" + String(sek % 60).padStart(2, "0")
-        + (sek < 30 ? " · sikt på 30–60 s" : sek <= 60 ? " · bra lengde" : " · stram inn");
+        + (sek < fra ? " · sikt på " + maal : sek <= til ? " · bra lengde" : " · stram inn");
     }
     tikk();
     klokkeTid = setInterval(function () { if (!p.isConnected) clearInterval(klokkeTid); else tikk(); }, 1000);
@@ -333,7 +336,7 @@
       felt.rows = muntlig ? 6 : 5;
       felt.placeholder = muntlig ? "Svar høyt. Det du sier, havner her …" : "Skriv med dine egne ord …";
       felt.setAttribute("aria-label", "Ditt svar");
-      var stoppKlokke = muntlig ? klokke(s) : null;
+      var stoppKlokke = muntlig ? klokke(s, k.type === "eksamen") : null;
       s.append(felt);
       taleRad(felt, s);
       rom.append(top, s);
@@ -430,6 +433,38 @@
         p.append(b, document.createTextNode(" "));
       });
       kort.append(p); top.append(kort); rom.append(top);
+    },
+
+    /* Eksamen. I hurtigrunden ser du spørsmålet, sier svaret høyt og
+       snur kortet. Ellers er det et skrivekort: skriv eller snakk inn
+       svaret, og få det vurdert av Claude mot stikkordene. */
+    eksamen: function (k, rom) {
+      if (filter.modus !== "hurtig") return TEGN.skriv(k, rom);
+      var top = lag("div", "seksjon");
+      var kort = lag("div", "kort kort--tett");
+      kort.append(lag("p", "etikett", "Si svaret høyt: definer → forklar → eksempel"));
+      var h = lag("h2", "sporsmaal"); h.textContent = k.sporsmaal; h.style.marginTop = "10px";
+      kort.append(h);
+      top.append(kort);
+      rom.append(top);
+      function snu() {
+        el.sokkel.innerHTML = "";
+        var f = lag("div", "seksjon");
+        var fk = lag("div", "kort fasit");
+        var kj = lag("p", "sporsmaal hurtig-setning"); kj.textContent = k.kjerne;
+        var ul = lag("ul", "eksamen-punkter");
+        k.punkter.forEach(function (p) { var li = lag("li"); li.textContent = p; ul.append(li); });
+        var e = lag("p", "etikett"); e.textContent = "Eksempel"; e.style.marginTop = "14px";
+        var et = lag("p", "brod"); et.textContent = k.eksempel; et.style.marginTop = "6px";
+        fk.append(kj, ul, e, et, kildeLinje(k));
+        f.append(fk);
+        rom.append(f, vurdering(k));
+        f.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      var vis = knapp("Snu kortet", "pille--stor pille--lys");
+      var vet = knapp("JEG VET IKKE", "pille--stille");
+      vis.onclick = snu; vet.onclick = snu;
+      el.sokkel.append(vis, vet);
     },
 
     /* Hurtiglæring: begrepet, si setningen høyt, snu kortet. */
@@ -617,6 +652,68 @@
     el.innhold.append(s);
   }
 
+  /* ------------------------------------------------ eksamensvalget
+     Eksamen-flisa på hjem sender hit. Tre måter å øve på, og under
+     dem temaene, ett om gangen. */
+  async function visEksamenValg() {
+    el.nivaa.textContent = "Eksamen";
+    el.merke.textContent = "Individuell";
+    el.indeks.textContent = "";
+    el.innhold.innerHTML = "";
+    el.sokkel.innerHTML = "";
+    await window.gongbu.klar();
+    var fram = await window.gongbu.allFramdrift();
+    var naa = Date.now();
+    var alle = (window.GONGBU_KORTSTOKK || []).filter(function (k) { return k.fag === filter.fag && k.stokk === "eksamen"; });
+    function tall(a) {
+      var forf = 0, mott = 0, sitter = 0;
+      a.forEach(function (k) { var f = fram[k.id]; if (f && f.sett) { mott++; if (naa >= f.neste) forf++; if (f.trinn >= 3) sitter++; } });
+      return { forf: forf, mott: mott, sitter: sitter, alle: a.length,
+        tekst: forf ? forf + " forfalt" : mott + " / " + a.length };
+    }
+    var t = tall(alle);
+    var base = "kortstokk.html?fag=" + filter.fag + "&stokk=eksamen";
+
+    var s = lag("div", "seksjon");
+    var h = lag("p", "sporsmaal"); h.textContent = "Hvordan vil du øve?";
+    var mal = lag("p", "hjelp");
+    mal.textContent = "Svar alltid i samme rekkefølge: definer → forklar to–tre punkter → gi et eksempel → drøft hvis du har tid.";
+    mal.style.marginTop = "8px";
+    var st = lag("div", "stabel valgliste"); st.style.marginTop = "16px";
+    [
+      { navn: "Hurtigrunde", under: "Se spørsmålet, si svaret, snu kortet", href: "&modus=hurtig" },
+      { navn: "Svar høyt", under: "Snakk 1–2 minutter, Claude vurderer", href: "&modus=muntlig" },
+      { navn: "Skriv svar", under: "Skriv kort, Claude vurderer", href: "&modus=skriv" }
+    ].forEach(function (v) {
+      var a = lag("a", "kort stokkflis valgflis");
+      a.href = base + v.href;
+      a.append(lag("span", "stokkflis-navn", v.navn), lag("span", "stokkflis-under", v.under), lag("span", "stokkflis-tall", t.tekst));
+      st.append(a);
+    });
+    s.append(h, mal, st);
+
+    var tt = lag("p", "etikett"); tt.textContent = "Ett tema om gangen · hurtigrunde"; tt.style.marginTop = "26px";
+    var tl = lag("div", "eksamen-temaer");
+    var TEMA = window.GONGBU_EKSAMEN_TEMA || {};
+    Object.keys(TEMA).forEach(function (nr) {
+      var a1 = alle.filter(function (k) { return k.seksjon === nr; });
+      if (!a1.length) return;
+      var x = tall(a1);
+      var a = lag("a", "eksamen-tema");
+      a.href = base + "&modus=hurtig&seksjon=" + nr;
+      var n = lag("span", "eksamen-tema-navn"); n.textContent = TEMA[nr];
+      var m = lag("span", "eksamen-tema-tall"); m.textContent = x.forf ? x.forf + " forfalt" : x.mott + "/" + x.alle;
+      if (x.forf) m.classList.add("stokkflis-tall--varm");
+      a.append(n, m);
+      tl.append(a);
+    });
+    s.append(tt, tl);
+    var hj = lag("p", "hjelp"); hj.style.marginTop = "16px";
+    hj.textContent = "Spørsmålene kommer i tilfeldig rekkefølge, og forfalte kommer først. Svarene i økonomi, metode, innovasjon og KI er ikke fra J&T. Sjekk dem mot forelesningene.";
+    s.append(hj);
+    el.innhold.append(s);
+  }
+
   /* ------------------------------------------------ start */
 
   async function opp() {
@@ -635,6 +732,7 @@
     filter.stokk = q.get("stokk") || null;
     filter.modus = q.get("modus") || null;
     if (filter.stokk === "nyby" && !filter.modus) return visValg();
+    if (filter.stokk === "eksamen" && !filter.modus) return visEksamenValg();
     if (filter.modus === "muntlig") document.title = "Svar høyt · gong-bu";
     await window.gongbu.klar();
     startOkt(false);

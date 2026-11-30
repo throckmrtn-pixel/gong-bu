@@ -2782,3 +2782,14 @@ html.lett .stokkflis:active {
 .pres-tall > div { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--kant-linje); border-radius: var(--r-knapp); background: var(--glass-tynn); }
 .pres-tall b { font-family: "Space Grotesk", sans-serif; font-weight: 300; font-size: 24px; letter-spacing: -.03em; color: var(--blekk); font-variant-numeric: tabular-nums; }
 .pres-tall span { font-family: Inter, sans-serif; font-size: 9.5px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--blekk-3); }
+
+/* ============================================================
+   EKSAMEN · flyt-kortstokk.js (type «eksamen»)
+   ============================================================ */
+.eksamen-punkter { margin: 12px 0 0; padding-left: 1.1em; color: var(--blekk); font-size: 15px; line-height: 1.55; }
+.eksamen-punkter li + li { margin-top: 4px; }
+.eksamen-temaer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.eksamen-tema { display: flex; flex-direction: column; gap: 4px; padding: 11px 13px; border: 1px solid var(--kant-linje); border-radius: var(--r-knapp); background: var(--glass-tynn); color: var(--blekk); text-decoration: none; touch-action: manipulation; }
+.eksamen-tema:active { background: var(--glass-tett); }
+.eksamen-tema-navn { font-family: Inter, sans-serif; font-size: 13px; font-weight: 500; line-height: 1.3; }
+.eksamen-tema-tall { font-family: "JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: .05em; color: var(--blekk-3); }

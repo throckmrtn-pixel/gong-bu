@@ -77,7 +77,7 @@
   var FLISER = [
     { navn: "Presentasjon", ikon: "mik",  under: "Lær og fremfør 10–12", side: "presentasjon.html" },
     { navn: "Spørsmål",     ikon: "kort", under: "Svar · si høyt · begreper", stokk: "nyby", ogsaa: "nyby-begreper" },
-    { navn: "Kapittel 3",   ikon: "bok",  under: "Struktur · 4 nivåer", stokk: null },
+    { navn: "Eksamen",      ikon: "bok",  under: "Individuell · 91 spørsmål", stokk: "eksamen" },
     { navn: "Ny gruppe",    ikon: "pluss", under: "Plass til neste", href: null, kommer: "Kommer i morgen", tom: true }
   ];
 
