@@ -72,13 +72,15 @@
     mik:  '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/>',
     kort: '<rect x="3" y="8" width="13" height="13" rx="2"/><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/>',
     bok:  '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5a2.5 2.5 0 0 0 0 5H19"/>',
-    pluss:'<path d="M12 5v14M5 12h14"/>'
+    pluss:'<path d="M12 5v14M5 12h14"/>',
+    maal: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'
   };
   var FLISER = [
     { navn: "Presentasjon", ikon: "mik",  under: "Lær og fremfør 10–12", side: "presentasjon.html" },
     { navn: "Spørsmål",     ikon: "kort", under: "Svar · si høyt · begreper", stokk: "nyby", ogsaa: "nyby-begreper" },
     { navn: "Eksamen",      ikon: "bok",  under: "Individuell · 91 spørsmål", stokk: "eksamen" },
-    { navn: "Ny gruppe",    ikon: "pluss", under: "Plass til neste", href: null, kommer: "Kommer i morgen", tom: true }
+    { navn: "Begreper",     ikon: "kort", under: "Begrepslista · si det høyt", stokk: "begreper" },
+    { navn: "Dybde",        ikon: "maal", under: "Modellene · mange vinkler", stokk: "dybde" }
   ];
 
   function telle(alle, fram, naa) {

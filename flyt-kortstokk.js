@@ -714,6 +714,85 @@
     el.innhold.append(s);
   }
 
+  /* ------------------------------------------------ begreper og dybde
+     Begreper- og Dybde-flisene på hjem sender hit. Samme oppsett som
+     eksamensvalget: én knapp for blandet økt, og under den ett tema
+     eller én modell om gangen. modus=okt hopper over dette valget. */
+  async function visKlyngeValg(cfg) {
+    el.nivaa.textContent = cfg.nivaa;
+    el.merke.textContent = cfg.merke;
+    el.indeks.textContent = "";
+    el.innhold.innerHTML = "";
+    el.sokkel.innerHTML = "";
+    await window.gongbu.klar();
+    var fram = await window.gongbu.allFramdrift();
+    var naa = Date.now();
+    var alle = (window.GONGBU_KORTSTOKK || []).filter(function (k) { return k.fag === filter.fag && k.stokk === filter.stokk; });
+    function tall(a) {
+      var forf = 0, mott = 0;
+      a.forEach(function (k) { var f = fram[k.id]; if (f && f.sett) { mott++; if (naa >= f.neste) forf++; } });
+      return { forf: forf, tekst: forf ? forf + " forfalt" : mott + " / " + a.length };
+    }
+    var t = tall(alle);
+    var base = "kortstokk.html?fag=" + filter.fag + "&stokk=" + filter.stokk + "&modus=okt";
+
+    var s = lag("div", "seksjon");
+    var h = lag("p", "sporsmaal"); h.textContent = "Hvordan vil du øve?";
+    var mal = lag("p", "hjelp"); mal.textContent = cfg.hjelp; mal.style.marginTop = "8px";
+    var st = lag("div", "stabel valgliste"); st.style.marginTop = "16px";
+    cfg.valg.forEach(function (v) {
+      var a = lag("a", "kort stokkflis valgflis");
+      a.href = base + (v.href || "");
+      var x = v.nivaa ? tall(alle.filter(function (k) { return k.nivaa === v.nivaa; })) : t;
+      a.append(lag("span", "stokkflis-navn", v.navn), lag("span", "stokkflis-under", v.under), lag("span", "stokkflis-tall", x.tekst));
+      st.append(a);
+    });
+    s.append(h, mal, st);
+
+    var tt = lag("p", "etikett"); tt.textContent = cfg.tematittel; tt.style.marginTop = "26px";
+    var tl = lag("div", "eksamen-temaer");
+    var TEMA = cfg.tema || {};
+    Object.keys(TEMA).forEach(function (nr) {
+      var a1 = alle.filter(function (k) { return k.seksjon === nr; });
+      if (!a1.length) return;
+      var x = tall(a1);
+      var a = lag("a", "eksamen-tema");
+      a.href = base + "&seksjon=" + nr;
+      var n = lag("span", "eksamen-tema-navn"); n.textContent = TEMA[nr];
+      var m = lag("span", "eksamen-tema-tall"); m.textContent = x.forf ? x.forf + " forfalt" : x.tekst.replace(" / ", "/");
+      if (x.forf) m.classList.add("stokkflis-tall--varm");
+      a.append(n, m);
+      tl.append(a);
+    });
+    s.append(tt, tl);
+    var hj = lag("p", "hjelp"); hj.style.marginTop = "16px"; hj.textContent = cfg.fot;
+    s.append(hj);
+    el.innhold.append(s);
+  }
+
+  var KLYNGEVALG = {
+    begreper: function () { return {
+      nivaa: "Begreper", merke: "Begrepslista",
+      hjelp: "Hvert begrep har to kort: si definisjonen høyt, og kjenn igjen begrepet fra definisjonen.",
+      valg: [
+        { navn: "Blandet økt", under: "Begge retninger, alle temaer", href: "" },
+        { navn: "Hurtigkort", under: "Se begrepet, si det høyt, snu", href: "&nivaa=1", nivaa: 1 },
+        { navn: "Hvilket begrep?", under: "Definisjon → velg blant like begreper", href: "&nivaa=2", nivaa: 2 }
+      ],
+      tematittel: "Ett tema om gangen", tema: window.GONGBU_BEGREPSLISTE_TEMA,
+      fot: "Forfalte kort kommer først. Økonomi, metode og digitalisering/KI er ikke fra J&T. Sjekk dem mot forelesningene."
+    }; },
+    dybde: function () { return {
+      nivaa: "Dybde", merke: "Modellene",
+      hjelp: "Samme modell fra mange vinkler: gjenkjenn, scenario, koble, sorter, finn feilen og forklar.",
+      valg: [
+        { navn: "Blandet økt", under: "Veksler mellom modellene. Lærer best", href: "" }
+      ],
+      tematittel: "Drill én modell", tema: window.GONGBU_DYBDE_KLYNGE,
+      fot: "Blandet økt er best for læringen. Bruk én modell når du vet at den ikke sitter."
+    }; }
+  };
+
   /* ------------------------------------------------ start */
 
   async function opp() {
@@ -733,6 +812,7 @@
     filter.modus = q.get("modus") || null;
     if (filter.stokk === "nyby" && !filter.modus) return visValg();
     if (filter.stokk === "eksamen" && !filter.modus) return visEksamenValg();
+    if (KLYNGEVALG[filter.stokk] && !filter.modus) return visKlyngeValg(KLYNGEVALG[filter.stokk]());
     if (filter.modus === "muntlig") document.title = "Svar høyt · gong-bu";
     await window.gongbu.klar();
     startOkt(false);

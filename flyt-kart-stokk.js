@@ -95,7 +95,7 @@
       var sitterS = sk.filter(function (k) { return tilstand(k) === "sitter"; }).length;
       var boks = lag("div", "kort");
       var m = lag("p", "mikro");
-      var tittel = lag("a", "navn", navn === "nyby" ? "Nyby-presentasjonen · spørsmål" : navn);
+      var tittel = lag("a", "navn", ({ nyby: "Nyby-presentasjonen · spørsmål", eksamen: "Eksamen · spørsmålslista", begreper: "Begreper · begrepslista", dybde: "Dybde · modellene" })[navn] || navn);
       tittel.href = "kortstokk.html?fag=" + fag + "&stokk=" + navn;
       tittel.style.color = "inherit";
       m.append(lag("span", "nr", "P"), tittel, lag("span", "leder"), lag("span", "verdi", sitterS + " / " + sk.length));
